@@ -1,0 +1,17 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+
+# Env & Local
+.env
+.env*.local
+.DS_Store
+
+# Impeccable runtime/local (keep config.json, PRODUCT.md, DESIGN.md, surfaces/)
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/

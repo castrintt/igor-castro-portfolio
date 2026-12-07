@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MSG_FILE="$1"
+FIRST_LINE="$(head -n 1 "$MSG_FILE" | tr -d '\r')"
+
+if echo "$FIRST_LINE" | grep -Eq '^Merge '; then
+  exit 0
+fi
+
+if ! echo "$FIRST_LINE" | grep -Eq '^(feat|fix|refactor|docs|style|test|chore|perf|ci|build)(\([a-z0-9._-]+\))?: .{5,}$'; then
+  echo "[commit-msg] BLOQUEADO: mensagem fora do padrão atômico (Conventional Commits)." >&2
+  echo "Exemplo válido: feat(roadmap): add interactive middle-earth timeline" >&2
+  exit 1
+fi

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "development" ]; then
+  echo "[pre-commit] BLOQUEADO: não commite diretamente em '$BRANCH'." >&2
+  echo "Crie/use uma branch local feature/<nome>, fix/<nome> ou melhoria/<nome>." >&2
+  exit 1
+fi
+
+if ! echo "$BRANCH" | grep -Eq '^(feature|fix|melhoria)/[a-z0-9._-]+$'; then
+  echo "[pre-commit] BLOQUEADO: branch '$BRANCH' fora do padrão (feature/*, fix/*, melhoria/*)." >&2
+  exit 1
+fi
+
+STAGED_COUNT="$(git diff --cached --name-only | wc -l | tr -d ' ')"
+if [ "${STAGED_COUNT:-0}" -gt 15 ] && [ "${ALLOW_LARGE_COMMIT:-0}" != "1" ]; then
+  echo "[pre-commit] BLOQUEADO: $STAGED_COUNT arquivos no stage. Divida em commits atômicos (ou use ALLOW_LARGE_COMMIT=1 se for scaffold inicial)." >&2
+  exit 1
+fi
