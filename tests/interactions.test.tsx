@@ -1,7 +1,8 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AmbientAudioControl } from '@/components/layout/AmbientAudioControl';
 import { HeaderNav } from '@/components/layout/HeaderNav';
 import { ArsenalSection } from '@/components/sections/ArsenalSection';
 import { QuestsSection } from '@/components/sections/QuestsSection';
@@ -185,5 +186,231 @@ describe('Portfolio US1 interactions', () => {
     expect(
       screen.getByRole('link', { name: I18N.pt.riddle.cvEnLabel }),
     ).toHaveAttribute('href', PROFILE_IDENTITY.cvPaths.en);
+  });
+});
+
+function createMockAudioContext(options?: {
+  state?: AudioContextState;
+  rejectResume?: boolean;
+}) {
+  const setTargetAtTime = vi.fn();
+  const gainNodes: Array<{
+    gain: {
+      value: number;
+      setValueAtTime: ReturnType<typeof vi.fn>;
+      setTargetAtTime: ReturnType<typeof vi.fn>;
+      linearRampToValueAtTime: ReturnType<typeof vi.fn>;
+      exponentialRampToValueAtTime: ReturnType<typeof vi.fn>;
+    };
+    connect: ReturnType<typeof vi.fn>;
+    disconnect: ReturnType<typeof vi.fn>;
+  }> = [];
+
+  const mockContext = {
+    state: options?.state ?? 'running',
+    currentTime: 0,
+    destination: {},
+    resume: options?.rejectResume
+      ? vi.fn().mockRejectedValue(new Error('Autoplay blocked'))
+      : vi.fn().mockResolvedValue(undefined),
+    close: vi.fn().mockResolvedValue(undefined),
+    createGain: vi.fn(() => {
+      const node = {
+        gain: {
+          value: 1,
+          setValueAtTime: vi.fn(),
+          setTargetAtTime,
+          linearRampToValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      };
+      gainNodes.push(node);
+      return node;
+    }),
+    createOscillator: vi.fn(() => ({
+      type: 'sine' as OscillatorType,
+      frequency: { setValueAtTime: vi.fn() },
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+    })),
+    createBiquadFilter: vi.fn(() => ({
+      type: 'lowpass' as BiquadFilterType,
+      frequency: { setValueAtTime: vi.fn() },
+      Q: { setValueAtTime: vi.fn() },
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+    })),
+  };
+
+  const AudioContextMock = vi.fn(() => mockContext);
+
+  return { AudioContextMock, mockContext, setTargetAtTime };
+}
+
+describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
+  const originalAudioContext = window.AudioContext;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: originalAudioContext,
+    });
+  });
+
+  it('starts paused with low default volume (0.18) and no autoplay', () => {
+    const { AudioContextMock } = createMockAudioContext();
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: AudioContextMock,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+
+    const playButton = screen.getByRole('button', {
+      name: I18N.pt.audio.play,
+    });
+    const muteButton = screen.getByRole('button', {
+      name: I18N.pt.audio.mute,
+    });
+    const volumeSlider = screen.getByRole('slider', {
+      name: I18N.pt.audio.volumeLabel,
+    });
+
+    expect(playButton).toHaveAttribute('aria-pressed', 'false');
+    expect(muteButton).toHaveAttribute('aria-pressed', 'false');
+    expect(volumeSlider).toHaveValue('0.18');
+    expect(AudioContextMock).not.toHaveBeenCalled();
+  });
+
+  it('toggles play/pause via click and keyboard with aria-pressed and aria-live updates', async () => {
+    const user = userEvent.setup();
+    const { AudioContextMock } = createMockAudioContext();
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: AudioContextMock,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+
+    const playButton = screen.getByRole('button', {
+      name: I18N.pt.audio.play,
+    });
+    await user.click(playButton);
+
+    const pauseButton = screen.getByRole('button', {
+      name: I18N.pt.audio.pause,
+    });
+    expect(pauseButton).toHaveAttribute('aria-pressed', 'true');
+
+    const statusRegion = screen.getByRole('status');
+    expect(statusRegion).toHaveAttribute('aria-live', 'polite');
+    expect(statusRegion).toHaveTextContent(I18N.pt.audio.statusPlaying);
+
+    pauseButton.focus();
+    await user.keyboard('{Enter}');
+
+    const resumedPlayButton = screen.getByRole('button', {
+      name: I18N.pt.audio.play,
+    });
+    expect(resumedPlayButton).toHaveAttribute('aria-pressed', 'false');
+    expect(statusRegion).toHaveTextContent(I18N.pt.audio.statusPaused);
+  });
+
+  it('supports mute toggle and volume slider adjustments', async () => {
+    const user = userEvent.setup();
+    const { AudioContextMock, setTargetAtTime } = createMockAudioContext();
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: AudioContextMock,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.audio.play }),
+    );
+
+    const muteButton = screen.getByRole('button', {
+      name: I18N.pt.audio.mute,
+    });
+    const volumeSlider = screen.getByRole('slider', {
+      name: I18N.pt.audio.volumeLabel,
+    });
+
+    await user.click(muteButton);
+    const unmuteButton = screen.getByRole('button', {
+      name: I18N.pt.audio.unmute,
+    });
+    expect(unmuteButton).toHaveAttribute('aria-pressed', 'true');
+    expect(volumeSlider).toHaveValue('0');
+    expect(setTargetAtTime).toHaveBeenCalledWith(0, expect.any(Number), 0.08);
+
+    await user.click(unmuteButton);
+    expect(
+      screen.getByRole('button', { name: I18N.pt.audio.mute }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    expect(volumeSlider).toHaveValue('0.18');
+
+    fireEvent.change(volumeSlider, { target: { value: '0.35' } });
+    expect(volumeSlider).toHaveValue('0.35');
+    expect(setTargetAtTime).toHaveBeenCalledWith(0.35, expect.any(Number), 0.08);
+  });
+
+  it('falls back safely when AudioContext is unavailable or blocked', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+
+    const playButton = screen.getByRole('button', {
+      name: I18N.pt.audio.play,
+    });
+    await user.click(playButton);
+
+    expect(playButton).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      I18N.pt.audio.unavailable,
+    );
+
+    cleanup();
+
+    const { AudioContextMock } = createMockAudioContext({
+      state: 'suspended',
+      rejectResume: true,
+    });
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: AudioContextMock,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+    const retryPlayButton = screen.getByRole('button', {
+      name: I18N.pt.audio.play,
+    });
+    await user.click(retryPlayButton);
+
+    expect(retryPlayButton).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      I18N.pt.audio.unavailable,
+    );
   });
 });

@@ -2,6 +2,7 @@
 
 import { Globe, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AmbientAudioControl } from '@/components/layout/AmbientAudioControl';
 import { useLocale } from '@/context/LocaleContext';
 
 export function HeaderNav() {
@@ -84,7 +85,9 @@ export function HeaderNav() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <AmbientAudioControl />
+
             <button
               type="button"
               onClick={toggleLocale}
