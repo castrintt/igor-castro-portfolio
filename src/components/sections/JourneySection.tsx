@@ -5,6 +5,7 @@ import { ParchmentMapCard } from '@/components/sections/ParchmentMapCard';
 import { useLocale } from '@/context/LocaleContext';
 import { JOURNEY_MILESTONES } from '@/data/portfolio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { withBasePath } from '@/lib/assetPath';
 
 const MAX_ZOOM_SCALE = 2.8;
 
@@ -192,7 +193,7 @@ export function JourneySection() {
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- Static export requires native <img> for full-bleed SVG cartography */}
       <img
-        src="/images/middle-earth-map.svg"
+        src={withBasePath('/images/middle-earth-map.svg')}
         alt=""
         aria-hidden="true"
         draggable={false}
