@@ -1,4 +1,5 @@
 export const DEFAULT_AMBIENT_VOLUME = 0.18;
+export const SHIRE_AMBIENT_AUDIO_SRC = '/audio/shire-ambient.mp3';
 
 const SHIRE_PENTATONIC_FREQUENCIES = [
   293.66, // D4
@@ -18,6 +19,20 @@ const DRONE_FREQUENCIES = [
 ] as const;
 
 type AudioContextConstructor = typeof AudioContext;
+type HtmlAudioConstructor = new (src?: string) => HTMLAudioElement;
+type AmbientPlaybackMode = 'audio' | 'webaudio';
+
+function getAudioConstructor(): HtmlAudioConstructor | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const win = window as Window & {
+    Audio?: HtmlAudioConstructor;
+  };
+
+  return typeof win.Audio === 'function' ? win.Audio : null;
+}
 
 function getAudioContextConstructor(): AudioContextConstructor | null {
   if (typeof window === 'undefined') {
@@ -61,6 +76,7 @@ export interface ShireAmbientEngine {
 }
 
 export function createShireAmbientEngine(): ShireAmbientEngine {
+  let audioElement: HTMLAudioElement | null = null;
   let context: AudioContext | null = null;
   let masterGain: GainNode | null = null;
   let filterNode: BiquadFilterNode | AudioNode | null = null;
@@ -69,9 +85,33 @@ export function createShireAmbientEngine(): ShireAmbientEngine {
   let arpeggioTimer: number | null = null;
   let noteIndex = 0;
   let isRunning = false;
+  let activeMode: AmbientPlaybackMode | null = null;
   let currentVolume = DEFAULT_AMBIENT_VOLUME;
 
-  const isAvailable = (): boolean => getAudioContextConstructor() !== null;
+  const isAvailable = (): boolean =>
+    getAudioConstructor() !== null || getAudioContextConstructor() !== null;
+
+  const cleanupAudioElement = () => {
+    if (!audioElement) {
+      return;
+    }
+
+    try {
+      if (typeof audioElement.pause === 'function') {
+        audioElement.pause();
+      }
+      if (typeof audioElement.removeAttribute === 'function') {
+        audioElement.removeAttribute('src');
+      }
+      if (typeof audioElement.load === 'function') {
+        audioElement.load();
+      }
+    } catch {
+      // Ignore HTMLAudioElement cleanup errors
+    }
+
+    audioElement = null;
+  };
 
   const clearArpeggioTimer = () => {
     if (arpeggioTimer !== null && typeof window !== 'undefined') {
@@ -144,16 +184,35 @@ export function createShireAmbientEngine(): ShireAmbientEngine {
     }
   };
 
-  const start = async (
-    initialVolume = DEFAULT_AMBIENT_VOLUME,
-  ): Promise<boolean> => {
-    currentVolume = clampVolume(initialVolume);
-
-    if (isRunning && context && masterGain) {
-      setGainSmoothly(masterGain.gain, currentVolume, context.currentTime);
-      return true;
+  const tryStartAudioElement = async (volume: number): Promise<boolean> => {
+    const AudioCtor = getAudioConstructor();
+    if (!AudioCtor) {
+      return false;
     }
 
+    try {
+      if (!audioElement) {
+        audioElement = new AudioCtor(SHIRE_AMBIENT_AUDIO_SRC);
+      }
+
+      audioElement.loop = true;
+      audioElement.volume = volume;
+
+      const playPromise = audioElement.play() as Promise<void> | undefined;
+      if (!playPromise || typeof playPromise.then !== 'function') {
+        cleanupAudioElement();
+        return false;
+      }
+
+      await playPromise;
+      return true;
+    } catch {
+      cleanupAudioElement();
+      return false;
+    }
+  };
+
+  const tryStartWebAudio = async (volume: number): Promise<boolean> => {
     const AudioCtx = getAudioContextConstructor();
     if (!AudioCtx) {
       return false;
@@ -206,7 +265,7 @@ export function createShireAmbientEngine(): ShireAmbientEngine {
         droneOscillators.push(osc);
       }
 
-      setGainSmoothly(masterGain.gain, currentVolume, now, 0.25);
+      setGainSmoothly(masterGain.gain, volume, now, 0.25);
       isRunning = true;
 
       triggerHarpNote();
@@ -222,12 +281,60 @@ export function createShireAmbientEngine(): ShireAmbientEngine {
     }
   };
 
+  const start = async (
+    initialVolume = DEFAULT_AMBIENT_VOLUME,
+  ): Promise<boolean> => {
+    currentVolume = clampVolume(initialVolume);
+
+    if (isRunning) {
+      if (activeMode === 'audio' && audioElement) {
+        audioElement.volume = currentVolume;
+        return true;
+      }
+      if (activeMode === 'webaudio' && context && masterGain) {
+        setGainSmoothly(masterGain.gain, currentVolume, context.currentTime);
+        return true;
+      }
+    }
+
+    const startedAudio = await tryStartAudioElement(currentVolume);
+    if (startedAudio) {
+      isRunning = true;
+      activeMode = 'audio';
+      return true;
+    }
+
+    const startedWebAudio = await tryStartWebAudio(currentVolume);
+    if (startedWebAudio) {
+      activeMode = 'webaudio';
+      return true;
+    }
+
+    isRunning = false;
+    activeMode = null;
+    return false;
+  };
+
   const stop = () => {
     if (!isRunning) {
       return;
     }
 
     isRunning = false;
+
+    if (activeMode === 'audio') {
+      if (audioElement && typeof audioElement.pause === 'function') {
+        try {
+          audioElement.pause();
+        } catch {
+          // Ignore pause errors during stop
+        }
+      }
+      activeMode = null;
+      return;
+    }
+
+    activeMode = null;
     clearArpeggioTimer();
 
     if (context && masterGain) {
@@ -243,7 +350,16 @@ export function createShireAmbientEngine(): ShireAmbientEngine {
 
   const setVolume = (volume: number) => {
     currentVolume = clampVolume(volume);
-    if (context && masterGain && isRunning) {
+    if (!isRunning) {
+      return;
+    }
+
+    if (activeMode === 'audio' && audioElement) {
+      audioElement.volume = currentVolume;
+      return;
+    }
+
+    if (activeMode === 'webaudio' && context && masterGain) {
       try {
         setGainSmoothly(masterGain.gain, currentVolume, context.currentTime);
       } catch {
@@ -254,6 +370,7 @@ export function createShireAmbientEngine(): ShireAmbientEngine {
 
   const dispose = () => {
     stop();
+    cleanupAudioElement();
 
     if (masterGain) {
       try {

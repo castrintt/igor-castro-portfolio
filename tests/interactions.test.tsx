@@ -14,6 +14,7 @@ import {
   PROJECT_QUESTS,
   TECHNICAL_WEIGHT_GROUPS,
 } from '@/data/portfolio';
+import { SHIRE_AMBIENT_AUDIO_SRC } from '@/lib/shireAudio';
 
 function renderWithLocale(ui: ReactNode) {
   return render(<LocaleProvider>{ui}</LocaleProvider>);
@@ -251,16 +252,50 @@ function createMockAudioContext(options?: {
   return { AudioContextMock, mockContext, setTargetAtTime };
 }
 
+function createMockHtmlAudio(options?: { rejectPlay?: boolean }) {
+  const instance = {
+    src: '',
+    loop: false,
+    volume: 1,
+    play: options?.rejectPlay
+      ? vi.fn().mockRejectedValue(new Error('Audio playback blocked'))
+      : vi.fn().mockResolvedValue(undefined),
+    pause: vi.fn(),
+    load: vi.fn(),
+    removeAttribute: vi.fn(),
+  };
+
+  const AudioMock = vi.fn((src?: string) => {
+    if (src) {
+      instance.src = src;
+    }
+    return instance;
+  });
+
+  return { AudioMock, instance };
+}
+
 describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
+  const originalAudio = window.Audio;
   const originalAudioContext = window.AudioContext;
 
   beforeEach(() => {
     window.localStorage.clear();
+    Object.defineProperty(window, 'Audio', {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
   });
 
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    Object.defineProperty(window, 'Audio', {
+      configurable: true,
+      writable: true,
+      value: originalAudio,
+    });
     Object.defineProperty(window, 'AudioContext', {
       configurable: true,
       writable: true,
@@ -411,6 +446,89 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
     expect(retryPlayButton).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('status')).toHaveTextContent(
       I18N.pt.audio.unavailable,
+    );
+  });
+
+  it('prefers local MP3 playback in loop at 0.18 volume without invoking AudioContext', async () => {
+    const user = userEvent.setup();
+    const { AudioMock, instance } = createMockHtmlAudio();
+    const { AudioContextMock } = createMockAudioContext();
+
+    Object.defineProperty(window, 'Audio', {
+      configurable: true,
+      writable: true,
+      value: AudioMock,
+    });
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: AudioContextMock,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+
+    expect(AudioMock).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.audio.play }),
+    );
+
+    expect(AudioMock).toHaveBeenCalledWith(SHIRE_AMBIENT_AUDIO_SRC);
+    expect(instance.loop).toBe(true);
+    expect(instance.volume).toBe(0.18);
+    expect(instance.play).toHaveBeenCalledTimes(1);
+    expect(AudioContextMock).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: I18N.pt.audio.pause }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    const volumeSlider = screen.getByRole('slider', {
+      name: I18N.pt.audio.volumeLabel,
+    });
+    fireEvent.change(volumeSlider, { target: { value: '0.42' } });
+    expect(instance.volume).toBe(0.42);
+
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.audio.mute }),
+    );
+    expect(instance.volume).toBe(0);
+
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.audio.pause }),
+    );
+    expect(instance.pause).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to Web Audio API ambient pad when MP3 playback fails', async () => {
+    const user = userEvent.setup();
+    const { AudioMock, instance } = createMockHtmlAudio({ rejectPlay: true });
+    const { AudioContextMock } = createMockAudioContext();
+
+    Object.defineProperty(window, 'Audio', {
+      configurable: true,
+      writable: true,
+      value: AudioMock,
+    });
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      writable: true,
+      value: AudioContextMock,
+    });
+
+    renderWithLocale(<AmbientAudioControl />);
+
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.audio.play }),
+    );
+
+    expect(AudioMock).toHaveBeenCalledWith(SHIRE_AMBIENT_AUDIO_SRC);
+    expect(instance.play).toHaveBeenCalledTimes(1);
+    expect(AudioContextMock).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('button', { name: I18N.pt.audio.pause }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      I18N.pt.audio.statusPlaying,
     );
   });
 });
