@@ -1,3 +1,5 @@
+import { withBasePath } from '@/lib/assetPath';
+
 /**
  * Contracts, layer configuration, and panoramic coverage math for the
  * Shire horizontal parallax backdrop.
@@ -116,7 +118,7 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     finalScale: 1.0,
     transformOrigin: '50% 45%',
     zIndex: 1,
-    assetPath: '/images/shire/layer-1-sky-moonlight.webp',
+    assetPath: withBasePath('/images/shire/layer-1-sky-moonlight.webp'),
   },
   {
     id: 'distant-mountains',
@@ -129,7 +131,7 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     finalScale: 1.0,
     transformOrigin: '45% 80%',
     zIndex: 2,
-    assetPath: '/images/shire/layer-2-distant-mountains.webp',
+    assetPath: withBasePath('/images/shire/layer-2-distant-mountains.webp'),
   },
   {
     id: 'rolling-hills',
@@ -142,7 +144,7 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     finalScale: 1.0,
     transformOrigin: '42% 82%',
     zIndex: 3,
-    assetPath: '/images/shire/layer-3-rolling-hills.webp',
+    assetPath: withBasePath('/images/shire/layer-3-rolling-hills.webp'),
   },
   {
     id: 'hobbit-village',
@@ -155,7 +157,7 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     finalScale: 1.0,
     transformOrigin: '38% 82%',
     zIndex: 4,
-    assetPath: '/images/shire/layer-4-hobbit-village.webp',
+    assetPath: withBasePath('/images/shire/layer-4-hobbit-village.webp'),
   },
   {
     id: 'foreground-foliage',
@@ -168,7 +170,7 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     finalScale: 1.0,
     transformOrigin: '35% 88%',
     zIndex: 5,
-    assetPath: '/images/shire/layer-5-foreground-foliage.webp',
+    assetPath: withBasePath('/images/shire/layer-5-foreground-foliage.webp'),
   },
 ] as const;
 

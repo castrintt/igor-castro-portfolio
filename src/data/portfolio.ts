@@ -1,3 +1,4 @@
+import { withBasePath } from '@/lib/assetPath';
 import type {
   JourneyMilestone,
   ProfileIdentity,
@@ -23,8 +24,8 @@ export const PROFILE_IDENTITY: ProfileIdentity = {
   githubUrl: 'https://github.com/castrintt',
   linkedinUrl: 'https://www.linkedin.com/in/igor-castro-abr/',
   cvPaths: {
-    pt: '/cv/Igor-de-Castro-Abrahao-Curriculo-PT.pdf',
-    en: '/cv/Igor-de-Castro-Abrahao-Resume-EN.pdf',
+    pt: withBasePath('/cv/Igor-de-Castro-Abrahao-Curriculo-PT.pdf'),
+    en: withBasePath('/cv/Igor-de-Castro-Abrahao-Resume-EN.pdf'),
   },
 };
 
