@@ -134,14 +134,12 @@ export function RiddleFooter() {
               <span>{dictionary.riddle.copyEmailLabel}</span>
             </button>
 
-            {copyFeedback ? (
-              <p
-                aria-live="polite"
-                className="font-mono text-xs text-gold-glow lg:text-right"
-              >
-                {copyFeedback}
-              </p>
-            ) : null}
+            <p
+              aria-live="polite"
+              className="min-h-[20px] font-mono text-xs text-gold-glow lg:text-right"
+            >
+              {copyFeedback}
+            </p>
 
             <div className="flex flex-wrap gap-3 pt-2 font-mono text-xs lg:justify-end">
               <a

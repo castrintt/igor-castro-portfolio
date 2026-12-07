@@ -247,7 +247,9 @@ function createMockAudioContext(options?: {
     })),
   };
 
-  const AudioContextMock = vi.fn(() => mockContext);
+  const AudioContextMock = vi.fn(function () {
+    return mockContext;
+  });
 
   return { AudioContextMock, mockContext, setTargetAtTime };
 }
@@ -265,7 +267,7 @@ function createMockHtmlAudio(options?: { rejectPlay?: boolean }) {
     removeAttribute: vi.fn(),
   };
 
-  const AudioMock = vi.fn((src?: string) => {
+  const AudioMock = vi.fn(function (src?: string) {
     if (src) {
       instance.src = src;
     }
