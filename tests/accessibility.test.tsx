@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomePage from '@/app/page';
-import { TopographicalBackdrop } from '@/components/layout/TopographicalBackdrop';
+import { ShireParallaxBackdrop } from '@/components/layout/ShireParallaxBackdrop';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { LocaleProvider } from '@/context/LocaleContext';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
@@ -55,38 +55,39 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
     expect(results).toHaveNoViolations();
   });
 
-  it('exposes semantic landmarks (header, nav, main, footer) and decorative aria-hidden layers', () => {
+  it('exposes semantic landmarks (header, nav, main, footer) and decorative aria-hidden Shire SVG layers', () => {
+    // Arrange & Act
     const { container } = render(
       <LocaleProvider>
         <HomePage />
       </LocaleProvider>,
     );
 
+    // Assert
     expect(container.querySelector('header')).toBeInTheDocument();
     expect(screen.getByRole('navigation')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(container.querySelector('footer#riddle')).toBeInTheDocument();
 
-    const emberCanvas = container.querySelector('#ember-canvas');
-    const topoLayer1 = container.querySelector('#topo-layer-1');
-    const topoLayer2 = container.querySelector('#topo-layer-2');
+    const backdropRoot = container.querySelector('[data-parallax-mode="svg"]');
+    const svgRenderer = container.querySelector('[data-shire-mode="svg"]');
+    const shireLayers = container.querySelectorAll('[data-shire-layer]');
 
-    expect(emberCanvas).toBeInTheDocument();
-    expect(emberCanvas).toHaveAttribute('aria-hidden', 'true');
-    expect(topoLayer1).toBeInTheDocument();
-    expect(topoLayer2).toBeInTheDocument();
-
-    const backdropRoot = emberCanvas?.closest('[aria-hidden="true"]');
-    expect(backdropRoot).not.toBeNull();
+    expect(backdropRoot).toBeInTheDocument();
+    expect(backdropRoot).toHaveAttribute('aria-hidden', 'true');
+    expect(svgRenderer).toBeInTheDocument();
+    expect(shireLayers).toHaveLength(5);
   });
 
-  it('suspends scroll parallax, ember canvas loop, and reveal delay when prefers-reduced-motion is active', () => {
+  it('suspends scroll parallax and reveal delay when prefers-reduced-motion is active', () => {
+    // Arrange
     mockMatchMedia(true);
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
 
+    // Act
     const { container } = render(
       <LocaleProvider>
-        <TopographicalBackdrop />
+        <ShireParallaxBackdrop />
         <ScrollProgressProbe />
         <ScrollReveal>
           <p>Visible immediately</p>
@@ -94,6 +95,7 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
       </LocaleProvider>,
     );
 
+    // Assert
     expect(screen.getByTestId('scroll-probe')).toHaveTextContent('0:true');
 
     window.dispatchEvent(new Event('scroll'));
@@ -102,9 +104,15 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
 
     const backdrop = container.querySelector('[data-reduced-motion="true"]');
     expect(backdrop).toBeInTheDocument();
-    expect(container.querySelector('#topo-layer-1')).toHaveStyle({
-      transform: 'translate3d(0, 0px, 0)',
-    });
+    expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+
+    const shireLayers = container.querySelectorAll('[data-shire-layer]');
+    expect(shireLayers).toHaveLength(5);
+    for (const layer of shireLayers) {
+      expect(layer).toHaveStyle({
+        transform: 'translate3d(0, 0px, 0)',
+      });
+    }
 
     const revealText = screen.getByText('Visible immediately');
     expect(revealText.parentElement).toHaveClass('opacity-100');
