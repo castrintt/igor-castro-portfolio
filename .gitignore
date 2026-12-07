@@ -15,3 +15,9 @@ dist/
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/review/
+
+# Local Runtime & Generated Types
+.maestri/
+.gemini/
+next-env.d.ts
+tsconfig.tsbuildinfo
