@@ -1,27 +1,17 @@
+import { ShireAtmosphere } from '@/components/layout/ShireAtmosphere';
 import {
   SHIRE_LAYERS,
-  SHIRE_SCROLL_PROGRESS_CSS_VAR,
-  type ShireLayerConfig,
+  getShireLayerTransform,
 } from '@/components/layout/shireParallax.types';
 
 interface ShireRasterLayersProps {
   reducedMotion: boolean;
 }
 
-function getLayerTransform(
-  layer: ShireLayerConfig,
-  reducedMotion: boolean,
-): string {
-  if (reducedMotion) {
-    return 'translate3d(0, 0px, 0)';
-  }
-
-  return `translate3d(calc(var(${SHIRE_SCROLL_PROGRESS_CSS_VAR}, 0) * -${layer.maxShiftPercent}%), 0, 0)`;
-}
-
 /**
- * Renders the 5 nocturnal Shire raster WebP parallax layers and a
- * contrast-preserving scrim so foreground parchment text remains WCAG AA legible.
+ * Renders the 5 late-afternoon Shire raster WebP parallax layers, a subtle
+ * warm-dusk horizon atmospheric glow, and a twilight scrim so foreground
+ * parchment text (`#EAE0C8`) remains WCAG AA legible without crushing the sunset.
  */
 export function ShireRasterLayers({ reducedMotion }: ShireRasterLayersProps) {
   return (
@@ -38,7 +28,8 @@ export function ShireRasterLayers({ reducedMotion }: ShireRasterLayersProps) {
           style={{
             width: `${layer.widthPercent}%`,
             zIndex: layer.zIndex,
-            transform: getLayerTransform(layer, reducedMotion),
+            transform: getShireLayerTransform(layer, reducedMotion),
+            transformOrigin: layer.transformOrigin,
             willChange: reducedMotion ? undefined : 'transform',
           }}
         >
@@ -58,9 +49,21 @@ export function ShireRasterLayers({ reducedMotion }: ShireRasterLayersProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
+          zIndex: 3,
+          background:
+            'radial-gradient(ellipse 90% 45% at 55% 60%, rgba(217, 138, 72, 0.14) 0%, rgba(176, 96, 68, 0.06) 48%, transparent 78%)',
+        }}
+      />
+
+      <ShireAtmosphere reducedMotion={reducedMotion} />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
           zIndex: 10,
           background:
-            'radial-gradient(ellipse at 50% 45%, rgba(11, 12, 16, 0.28) 0%, rgba(11, 12, 16, 0.68) 100%), linear-gradient(180deg, rgba(11, 12, 16, 0.56) 0%, rgba(11, 12, 16, 0.36) 45%, rgba(11, 12, 16, 0.78) 100%)',
+            'radial-gradient(ellipse at 50% 45%, rgba(24, 18, 30, 0.24) 0%, rgba(20, 15, 26, 0.56) 100%), linear-gradient(180deg, rgba(18, 17, 32, 0.42) 0%, rgba(28, 19, 28, 0.34) 48%, rgba(20, 15, 22, 0.58) 100%)',
         }}
       />
     </div>

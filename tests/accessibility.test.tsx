@@ -55,7 +55,7 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
     expect(results).toHaveNoViolations();
   });
 
-  it('exposes semantic landmarks (header, nav, main, footer) and decorative aria-hidden Shire SVG layers', () => {
+  it('exposes semantic landmarks (header, nav, main, footer) and decorative aria-hidden Shire raster layers', () => {
     // Arrange & Act
     const { container } = render(
       <LocaleProvider>
@@ -69,13 +69,13 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(container.querySelector('footer#riddle')).toBeInTheDocument();
 
-    const backdropRoot = container.querySelector('[data-parallax-mode="svg"]');
-    const svgRenderer = container.querySelector('[data-shire-mode="svg"]');
+    const backdropRoot = container.querySelector('[data-parallax-mode="raster"]');
+    const rasterRenderer = container.querySelector('[data-shire-mode="raster"]');
     const shireLayers = container.querySelectorAll('[data-shire-layer]');
 
     expect(backdropRoot).toBeInTheDocument();
     expect(backdropRoot).toHaveAttribute('aria-hidden', 'true');
-    expect(svgRenderer).toBeInTheDocument();
+    expect(rasterRenderer).toBeInTheDocument();
     expect(shireLayers).toHaveLength(5);
   });
 
@@ -110,7 +110,7 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
     expect(shireLayers).toHaveLength(5);
     for (const layer of shireLayers) {
       expect(layer).toHaveStyle({
-        transform: 'translate3d(0, 0px, 0)',
+        transform: 'translate3d(0, 0px, 0) scale(1)',
       });
     }
 
