@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core Palette — Middle Earth Cartography */
+  --color-obsidian: #0B0C10;
+  --color-parchment: #EAE0C8;
+  --color-pale-gold: #D4AF37;
+  --color-gold-glow: #E9C349;
+  --color-gold-dim: #735C00;
+  --color-bronze-border: #3C2F00;
+
+  /* Semantic Color Tokens */
+  --color-primary: #D4AF37;
+  --color-on-primary: #0B0C10;
+  --color-secondary: #EAE0C8;
+  --color-on-secondary: #0B0C10;
+  --color-surface: #0B0C10;
+  --color-surface-container-low: #12141A;
+  --color-surface-container: #1A1B20;
+  --color-surface-container-high: #2F3035;
+  --color-on-surface: #EAE0C8;
+  --color-on-surface-variant: #B3AB94;
+  --color-outline: #7E7763;
+  --color-outline-variant: #3C2F00;
+  --color-error: #FF5449;
+  --color-on-error: #0B0C10;
+
+  /* Typography */
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-sans: var(--font-imprima), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion Timing */
+  --ease-durin: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-state: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-obsidian);
+    color: var(--color-parchment);
+  }
+
+  body {
+    background-color: var(--color-obsidian);
+    color: var(--color-parchment);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-glow);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes durinReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: drop-shadow(0 0 0 rgba(212, 175, 55, 0));
+  }
+  60% {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.28));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.14));
+  }
+}
+
+.durin-fade {
+  animation: durinReveal 1.2s var(--ease-durin) forwards;
+}
+
+.quest-card {
+  box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.75);
+  transition:
+    border-color 400ms ease-out,
+    box-shadow 400ms ease-out,
+    transform 400ms var(--ease-durin);
+}
+
+.quest-card:hover {
+  box-shadow:
+    0 0 28px -4px rgba(212, 175, 55, 0.25),
+    0 16px 40px -12px rgba(0, 0, 0, 0.85);
+  transform: translateY(-2px);
+}
+
+.waypoint-glow {
+  box-shadow: 0 0 14px 2px rgba(212, 175, 55, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
