@@ -180,10 +180,10 @@ describe('Portfolio US1 interactions', () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole('link', { name: new RegExp(I18N.pt.riddle.cvPtLabel, 'i') }),
+      screen.getByRole('link', { name: I18N.pt.riddle.cvPtLabel }),
     ).toHaveAttribute('href', PROFILE_IDENTITY.cvPaths.pt);
     expect(
-      screen.getByRole('link', { name: new RegExp(I18N.pt.riddle.cvEnLabel, 'i') }),
+      screen.getByRole('link', { name: I18N.pt.riddle.cvEnLabel }),
     ).toHaveAttribute('href', PROFILE_IDENTITY.cvPaths.en);
   });
 });
