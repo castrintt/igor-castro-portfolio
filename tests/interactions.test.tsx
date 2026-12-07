@@ -5,11 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AmbientAudioControl } from '@/components/layout/AmbientAudioControl';
 import { HeaderNav } from '@/components/layout/HeaderNav';
 import { ArsenalSection } from '@/components/sections/ArsenalSection';
+import { JourneySection } from '@/components/sections/JourneySection';
 import { QuestsSection } from '@/components/sections/QuestsSection';
 import { RiddleFooter } from '@/components/sections/RiddleFooter';
 import { LocaleProvider } from '@/context/LocaleContext';
 import { I18N } from '@/data/i18n';
 import {
+  JOURNEY_MILESTONES,
   PROFILE_IDENTITY,
   PROJECT_QUESTS,
   TECHNICAL_WEIGHT_GROUPS,
@@ -532,5 +534,96 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       I18N.pt.audio.statusPlaying,
     );
+  });
+
+  it('renders JourneySection scrollytelling map stage when motion is enabled and static parchment column under reducedMotion', () => {
+    // Arrange & Act: default motion enabled
+    const { container: activeContainer, unmount } = renderWithLocale(
+      <JourneySection />,
+    );
+
+    const scrollyStage = activeContainer.querySelector(
+      '[data-journey-mode="scrollytelling"]',
+    );
+    expect(scrollyStage).toBeInTheDocument();
+    expect(scrollyStage).toHaveClass('h-[850vh]');
+    expect(
+      activeContainer.querySelector('[data-middle-earth-map="true"]'),
+    ).toBeInTheDocument();
+    expect(
+      activeContainer.querySelector('[data-map-camera="true"]'),
+    ).toBeInTheDocument();
+    expect(activeContainer.querySelectorAll('[data-journey-pin]')).toHaveLength(
+      JOURNEY_MILESTONES.length,
+    );
+    expect(activeContainer.querySelectorAll('[data-journey-legend]')).toHaveLength(
+      JOURNEY_MILESTONES.length,
+    );
+    expect(
+      activeContainer.querySelectorAll('[data-parchment-card="true"]'),
+    ).toHaveLength(1);
+
+    unmount();
+
+    // Arrange: mock matchMedia for reducedMotion = true
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('prefers-reduced-motion: reduce'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      // Act
+      const { container } = renderWithLocale(<JourneySection />);
+
+      // Assert static fallback with all 5 parchment cards, route, and pins
+      expect(
+        container.querySelector('[data-journey-mode="static"]'),
+      ).toBeInTheDocument();
+
+      const progressLine = container.querySelector<SVGPathElement>(
+        '[data-journey-line="true"]',
+      );
+      expect(progressLine).toBeInTheDocument();
+      expect(progressLine?.style.strokeDashoffset).toBe('0');
+
+      const cards = container.querySelectorAll('[data-parchment-card="true"]');
+      expect(cards).toHaveLength(JOURNEY_MILESTONES.length);
+
+      for (const milestone of JOURNEY_MILESTONES) {
+        const pin = container.querySelector(
+          `[data-journey-pin="${milestone.realm.id}"]`,
+        );
+        expect(pin).toBeInTheDocument();
+
+        const realmArt = container.querySelector(
+          `[data-realm-art="${milestone.realm.id}"]`,
+        );
+        expect(realmArt).toBeInTheDocument();
+        expect(realmArt).toHaveAttribute('data-drawn', 'true');
+
+        const realmHeader = container.querySelector(
+          `[data-realm-header="${milestone.realm.id}"]`,
+        );
+        expect(realmHeader).toHaveTextContent(milestone.realm.name.pt);
+        expect(realmHeader).toHaveTextContent(milestone.realm.coordinates);
+      }
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 });

@@ -99,9 +99,26 @@ describe('Portfolio data integrity', () => {
       }
     }
 
-    expect(JOURNEY_MILESTONES.length).toBeGreaterThanOrEqual(4);
+    expect(JOURNEY_MILESTONES).toHaveLength(5);
+    const expectedRealms: Record<string, string> = {
+      'lowcode-senior': 'gondor',
+      'xbits-pleno': 'erebor',
+      'skadi-engineer': 'rohan',
+      'xbits-junior': 'rivendell',
+      'freelance-dev': 'shire',
+    };
     for (const milestone of JOURNEY_MILESTONES) {
       expect(milestone.id.trim().length).toBeGreaterThan(0);
+      expect(milestone.realm.id).toBe(expectedRealms[milestone.id]);
+      expect(milestone.realm.name.pt.trim().length).toBeGreaterThan(0);
+      expect(milestone.realm.name.en.trim().length).toBeGreaterThan(0);
+      expect(milestone.realm.epithet.pt.trim().length).toBeGreaterThan(0);
+      expect(milestone.realm.epithet.en.trim().length).toBeGreaterThan(0);
+      expect(milestone.realm.coordinates.trim().length).toBeGreaterThan(0);
+      expect(milestone.realm.mapPosition.xPercent).toBeGreaterThan(0);
+      expect(milestone.realm.mapPosition.xPercent).toBeLessThan(100);
+      expect(milestone.realm.mapPosition.yPercent).toBeGreaterThan(0);
+      expect(milestone.realm.mapPosition.yPercent).toBeLessThan(100);
       expect(milestone.company.trim().length).toBeGreaterThan(0);
       expect(milestone.stack.length).toBeGreaterThan(0);
       expect(milestone.role.pt.trim().length).toBeGreaterThan(0);

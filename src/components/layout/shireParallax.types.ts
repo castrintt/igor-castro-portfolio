@@ -1,9 +1,7 @@
 /**
  * Contracts, layer configuration, and panoramic coverage math for the
- * Shire horizontal parallax backdrop (`svg` and `raster` modes).
+ * Shire horizontal parallax backdrop.
  */
-
-export type ParallaxMode = 'svg' | 'raster';
 
 export type ShireLayerId =
   | 'sky-moonlight'
@@ -23,15 +21,17 @@ export interface ShireLayerConfig {
   readonly widthPercent: number;
   /** Horizontal overscan beyond 100% viewport width (`widthPercent - 100`). */
   readonly overscanPercent: number;
+  /** Initial zoom scale at scroll progress 0. */
+  readonly initialScale: number;
+  /** Final zoom scale at scroll progress 1. */
+  readonly finalScale: number;
+  /** CSS transform-origin used during zoom-out reveal. */
+  readonly transformOrigin: string;
   /** Stacking order inside the fixed backdrop container. */
   readonly zIndex: number;
-  /** Public asset path used when `ParallaxMode` is `'raster'`. */
+  /** Public raster WebP asset path. */
   readonly assetPath: string;
 }
-
-export const SHIRE_PARALLAX_STORAGE_KEY = 'shire-parallax-mode' as const;
-
-export const DEFAULT_PARALLAX_MODE: ParallaxMode = 'svg';
 
 export const SHIRE_SCROLL_PROGRESS_CSS_VAR = '--shire-scroll-progress' as const;
 
@@ -85,6 +85,22 @@ export function hasSafePanoramicCoverage(layer: ShireLayerConfig): boolean {
 }
 
 /**
+ * Builds the GPU-composited transform combining horizontal scroll parallax
+ * and zoom-out reveal, or locks to neutral transform when reduced motion is active.
+ */
+export function getShireLayerTransform(
+  layer: ShireLayerConfig,
+  reducedMotion: boolean,
+): string {
+  if (reducedMotion) {
+    return 'translate3d(0, 0px, 0) scale(1)';
+  }
+
+  const scaleDelta = Number((layer.initialScale - layer.finalScale).toFixed(4));
+  return `translate3d(calc(var(${SHIRE_SCROLL_PROGRESS_CSS_VAR}, 0) * -${layer.maxShiftPercent}%), 0, 0) scale(calc(${layer.initialScale} - var(${SHIRE_SCROLL_PROGRESS_CSS_VAR}, 0) * ${scaleDelta}))`;
+}
+
+/**
  * Ordered from farthest (`zIndex: 1`) to nearest (`zIndex: 5`).
  * Every layer satisfies `hasSafePanoramicCoverage(layer) === true`.
  */
@@ -96,6 +112,9 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     maxShiftPercent: 2,
     widthPercent: 105,
     overscanPercent: 5,
+    initialScale: 1.04,
+    finalScale: 1.0,
+    transformOrigin: '50% 45%',
     zIndex: 1,
     assetPath: '/images/shire/layer-1-sky-moonlight.webp',
   },
@@ -106,6 +125,9 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     maxShiftPercent: 6,
     widthPercent: 110,
     overscanPercent: 10,
+    initialScale: 1.08,
+    finalScale: 1.0,
+    transformOrigin: '45% 80%',
     zIndex: 2,
     assetPath: '/images/shire/layer-2-distant-mountains.webp',
   },
@@ -116,6 +138,9 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     maxShiftPercent: 12,
     widthPercent: 118,
     overscanPercent: 18,
+    initialScale: 1.14,
+    finalScale: 1.0,
+    transformOrigin: '42% 82%',
     zIndex: 3,
     assetPath: '/images/shire/layer-3-rolling-hills.webp',
   },
@@ -126,6 +151,9 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     maxShiftPercent: 18,
     widthPercent: 126,
     overscanPercent: 26,
+    initialScale: 1.2,
+    finalScale: 1.0,
+    transformOrigin: '38% 82%',
     zIndex: 4,
     assetPath: '/images/shire/layer-4-hobbit-village.webp',
   },
@@ -136,6 +164,9 @@ export const SHIRE_LAYERS: readonly ShireLayerConfig[] = [
     maxShiftPercent: 24,
     widthPercent: 136,
     overscanPercent: 36,
+    initialScale: 1.32,
+    finalScale: 1.0,
+    transformOrigin: '35% 88%',
     zIndex: 5,
     assetPath: '/images/shire/layer-5-foreground-foliage.webp',
   },
@@ -152,14 +183,10 @@ export const SHIRE_LAYERS_BY_ID: Readonly<Record<ShireLayerId, ShireLayerConfig>
 
 export interface ShireParallaxEngineSpec {
   readonly cssProgressVar: typeof SHIRE_SCROLL_PROGRESS_CSS_VAR;
-  readonly storageKey: typeof SHIRE_PARALLAX_STORAGE_KEY;
-  readonly defaultMode: ParallaxMode;
   readonly layers: readonly ShireLayerConfig[];
 }
 
 export const SHIRE_PARALLAX_SPEC: ShireParallaxEngineSpec = {
   cssProgressVar: SHIRE_SCROLL_PROGRESS_CSS_VAR,
-  storageKey: SHIRE_PARALLAX_STORAGE_KEY,
-  defaultMode: DEFAULT_PARALLAX_MODE,
   layers: SHIRE_LAYERS,
 };

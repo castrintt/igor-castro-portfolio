@@ -1,95 +1,37 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { axe } from 'vitest-axe';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShireParallaxBackdrop } from '@/components/layout/ShireParallaxBackdrop';
+import { ShireRasterLayers } from '@/components/layout/ShireRasterLayers';
 import {
   SHIRE_LAYERS,
-  SHIRE_PARALLAX_STORAGE_KEY,
+  SHIRE_SCROLL_PROGRESS_CSS_VAR,
   calculateRequiredWidthPercent,
+  getShireLayerTransform,
   hasSafePanoramicCoverage,
   type ShireLayerConfig,
 } from '@/components/layout/shireParallax.types';
 
-describe('ShireParallaxBackdrop dual-mode, env gating & panoramic math', () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-  });
-
+describe('ShireParallaxBackdrop raster mode & panoramic math', () => {
   afterEach(() => {
     cleanup();
-    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
-  it('mounts only the active renderer when toggling svg <-> raster in development, persists to localStorage, and passes axe', async () => {
-    // Arrange
-    vi.stubEnv('NODE_ENV', 'development');
+  it('renders raster mode directly with 5 WebP layers, no SVG toggle, and passes axe', async () => {
+    // Arrange & Act
     const { container } = render(<ShireParallaxBackdrop />);
 
-    // Assert initial SVG mode
-    const toggleButton = screen.getByRole('button', {
-      name: /Alternar fundo do Condado/i,
-    });
-    expect(toggleButton).toHaveAttribute('aria-pressed', 'false');
-    expect(container.querySelector('[data-shire-mode="svg"]')).toBeInTheDocument();
-    expect(container.querySelector('[data-shire-mode="raster"]')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('img')).toHaveLength(0);
-    expect(container.querySelectorAll('[data-shire-layer]')).toHaveLength(5);
-
-    const svgAxeResults = await axe(container);
-    expect(svgAxeResults).toHaveNoViolations();
-
-    // Act: toggle to raster mode
-    fireEvent.click(toggleButton);
-
-    // Assert raster mode active, SVG unmounted, persisted in localStorage
-    expect(toggleButton).toHaveAttribute('aria-pressed', 'true');
-    expect(window.localStorage.getItem(SHIRE_PARALLAX_STORAGE_KEY)).toBe('raster');
+    // Assert
+    expect(container.querySelector('[data-parallax-mode="raster"]')).toBeInTheDocument();
     expect(container.querySelector('[data-shire-mode="raster"]')).toBeInTheDocument();
     expect(container.querySelector('[data-shire-mode="svg"]')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('svg')).toHaveLength(0);
     expect(container.querySelectorAll('img')).toHaveLength(5);
     expect(container.querySelectorAll('[data-shire-layer]')).toHaveLength(5);
+    expect(container.querySelector('button')).not.toBeInTheDocument();
 
-    const rasterAxeResults = await axe(container);
-    expect(rasterAxeResults).toHaveNoViolations();
-
-    // Act: toggle back to svg mode
-    fireEvent.click(toggleButton);
-
-    // Assert SVG mode restored and persisted
-    expect(toggleButton).toHaveAttribute('aria-pressed', 'false');
-    expect(window.localStorage.getItem(SHIRE_PARALLAX_STORAGE_KEY)).toBe('svg');
-    expect(container.querySelector('[data-shire-mode="svg"]')).toBeInTheDocument();
-    expect(container.querySelectorAll('img')).toHaveLength(0);
-  });
-
-  it('falls back to svg mode when localStorage contains an invalid value', () => {
-    // Arrange
-    vi.stubEnv('NODE_ENV', 'development');
-    window.localStorage.setItem(SHIRE_PARALLAX_STORAGE_KEY, 'webgl-unknown');
-
-    // Act
-    const { container } = render(<ShireParallaxBackdrop />);
-
-    // Assert
-    expect(container.querySelector('[data-parallax-mode="svg"]')).toBeInTheDocument();
-    expect(container.querySelector('[data-shire-mode="svg"]')).toBeInTheDocument();
-    expect(container.querySelectorAll('img')).toHaveLength(0);
-  });
-
-  it('does not render ParallaxModeToggle when NODE_ENV is production', () => {
-    // Arrange
-    vi.stubEnv('NODE_ENV', 'production');
-
-    // Act
-    const { container } = render(<ShireParallaxBackdrop />);
-
-    // Assert
-    expect(
-      screen.queryByRole('button', { name: /Alternar fundo do Condado/i }),
-    ).not.toBeInTheDocument();
-    expect(container.querySelector('[data-shire-mode="svg"]')).toBeInTheDocument();
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
   });
 
   it('validates safe panoramic coverage for all 5 SHIRE_LAYERS', () => {
@@ -127,5 +69,72 @@ describe('ShireParallaxBackdrop dual-mode, env gating & panoramic math', () => {
     expect(() => calculateRequiredWidthPercent(-1)).toThrow(RangeError);
     expect(() => calculateRequiredWidthPercent(100)).toThrow(RangeError);
     expect(calculateRequiredWidthPercent(24)).toBeGreaterThanOrEqual(132);
+  });
+
+  it('configures zoom-out reveal scales and transformOrigins for all 5 layers and locks to scale(1) under reducedMotion', () => {
+    // Arrange
+    const expectedScales: Record<
+      ShireLayerConfig['id'],
+      { initial: number; final: number; origin: string }
+    > = {
+      'sky-moonlight': { initial: 1.04, final: 1.0, origin: '50% 45%' },
+      'distant-mountains': { initial: 1.08, final: 1.0, origin: '45% 80%' },
+      'rolling-hills': { initial: 1.14, final: 1.0, origin: '42% 82%' },
+      'hobbit-village': { initial: 1.2, final: 1.0, origin: '38% 82%' },
+      'foreground-foliage': { initial: 1.32, final: 1.0, origin: '35% 88%' },
+    };
+
+    // Act & Assert
+    for (const layer of SHIRE_LAYERS) {
+      const spec = expectedScales[layer.id];
+      expect(layer.initialScale).toBe(spec.initial);
+      expect(layer.finalScale).toBe(spec.final);
+      expect(layer.transformOrigin).toBe(spec.origin);
+
+      const activeTransform = getShireLayerTransform(layer, false);
+      expect(activeTransform).toContain(`var(${SHIRE_SCROLL_PROGRESS_CSS_VAR}, 0)`);
+      expect(activeTransform).toContain(
+        `scale(calc(${spec.initial} - var(${SHIRE_SCROLL_PROGRESS_CSS_VAR}, 0) *`,
+      );
+
+      expect(getShireLayerTransform(layer, true)).toBe(
+        'translate3d(0, 0px, 0) scale(1)',
+      );
+    }
+  });
+
+  it('renders raster zoom-out transforms and atmosphere when reducedMotion is false, and disables both when reducedMotion is true', () => {
+    // Arrange & Act: motion enabled
+    const { container: activeContainer, unmount } = render(
+      <ShireRasterLayers reducedMotion={false} />,
+    );
+
+    // Assert motion enabled
+    const foregroundLayer = activeContainer.querySelector<HTMLElement>(
+      '[data-shire-layer="foreground-foliage"]',
+    );
+    expect(foregroundLayer?.style.transform).toContain('scale(calc(1.32 -');
+    expect(foregroundLayer?.style.transformOrigin).toBe('35% 88%');
+    expect(
+      activeContainer.querySelector('[data-shire-atmosphere="true"]'),
+    ).toBeInTheDocument();
+
+    unmount();
+
+    // Arrange & Act: reduced motion
+    const { container: reducedContainer } = render(
+      <ShireRasterLayers reducedMotion={true} />,
+    );
+
+    // Assert reduced motion
+    const reducedForeground = reducedContainer.querySelector<HTMLElement>(
+      '[data-shire-layer="foreground-foliage"]',
+    );
+    expect(reducedForeground?.style.transform).toBe(
+      'translate3d(0, 0px, 0) scale(1)',
+    );
+    expect(
+      reducedContainer.querySelector('[data-shire-atmosphere="true"]'),
+    ).not.toBeInTheDocument();
   });
 });

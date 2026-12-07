@@ -253,6 +253,19 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'lowcode-senior',
+    realm: {
+      id: 'gondor',
+      name: {
+        pt: 'Minas Tirith · Gondor',
+        en: 'Minas Tirith · Gondor',
+      },
+      epithet: {
+        pt: 'A Cidadela Branca',
+        en: 'The White Citadel',
+      },
+      coordinates: "34°15'N · 14°08'E",
+      mapPosition: { xPercent: 62, yPercent: 69 },
+    },
     role: {
       pt: 'Senior Full-Stack Developer',
       en: 'Senior Full-Stack Developer',
@@ -291,6 +304,19 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   },
   {
     id: 'xbits-pleno',
+    realm: {
+      id: 'erebor',
+      name: {
+        pt: 'Erebor · Montanha Solitária',
+        en: 'Erebor · Lonely Mountain',
+      },
+      epithet: {
+        pt: 'A Forja Sob a Montanha',
+        en: 'Forge Under the Mountain',
+      },
+      coordinates: "60°12'N · 28°40'E",
+      mapPosition: { xPercent: 68, yPercent: 17 },
+    },
     role: {
       pt: 'Web / Mobile Software Developer — Pleno',
       en: 'Web / Mobile Software Developer — Mid-Level',
@@ -321,6 +347,19 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   },
   {
     id: 'skadi-engineer',
+    realm: {
+      id: 'rohan',
+      name: {
+        pt: 'Edoras · Rohan',
+        en: 'Edoras · Rohan',
+      },
+      epithet: {
+        pt: 'Os Campos do Riddermark',
+        en: 'Plains of the Riddermark',
+      },
+      coordinates: "48°30'N · 11°22'E",
+      mapPosition: { xPercent: 51, yPercent: 56 },
+    },
     role: {
       pt: 'Engenheiro de Software',
       en: 'Software Engineer',
@@ -349,6 +388,19 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   },
   {
     id: 'xbits-junior',
+    realm: {
+      id: 'rivendell',
+      name: {
+        pt: 'Valfenda · Rivendell',
+        en: 'Rivendell · Imladris',
+      },
+      epithet: {
+        pt: 'O Último Refúgio Amigo',
+        en: 'The Last Homely House',
+      },
+      coordinates: "54°05'N · 09°18'W",
+      mapPosition: { xPercent: 47, yPercent: 23 },
+    },
     role: {
       pt: 'Web / Mobile Software Developer — Júnior',
       en: 'Web / Mobile Software Developer — Junior',
@@ -377,6 +429,19 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   },
   {
     id: 'freelance-dev',
+    realm: {
+      id: 'shire',
+      name: {
+        pt: 'O Condado · The Shire',
+        en: 'The Shire · Hobbiton',
+      },
+      epithet: {
+        pt: 'Onde a Estrada Começa',
+        en: 'Where the Road Begins',
+      },
+      coordinates: "52°40'N · 21°15'W",
+      mapPosition: { xPercent: 24, yPercent: 23 },
+    },
     role: {
       pt: 'Desenvolvedor de Software',
       en: 'Software Developer',

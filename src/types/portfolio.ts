@@ -32,8 +32,27 @@ export interface ProjectQuest {
   featured: boolean;
 }
 
+export type MiddleEarthRealmId =
+  | 'gondor'
+  | 'erebor'
+  | 'rohan'
+  | 'rivendell'
+  | 'shire';
+
+export interface MiddleEarthRealm {
+  id: MiddleEarthRealmId;
+  name: LocalizedText;
+  epithet: LocalizedText;
+  coordinates: string;
+  mapPosition: {
+    readonly xPercent: number;
+    readonly yPercent: number;
+  };
+}
+
 export interface JourneyMilestone {
   id: string;
+  realm: MiddleEarthRealm;
   role: LocalizedText;
   company: string;
   location: LocalizedText;
