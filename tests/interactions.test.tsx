@@ -7,7 +7,6 @@ import { HeaderNav } from '@/components/layout/HeaderNav';
 import { ArsenalSection } from '@/components/sections/ArsenalSection';
 import { JourneySection } from '@/components/sections/JourneySection';
 import { QuestsSection } from '@/components/sections/QuestsSection';
-import { QuestEmbedPreview } from '@/components/sections/QuestEmbedPreview';
 import { RiddleFooter } from '@/components/sections/RiddleFooter';
 import { isSafeHttpsUrl } from '@/lib/url';
 import { LocaleProvider } from '@/context/LocaleContext';
@@ -69,7 +68,7 @@ describe('Portfolio US1 interactions', () => {
 
   it('filters #quests by technical weight with accessible aria-pressed state', async () => {
     const user = userEvent.setup();
-    renderWithLocale(<QuestsSection />);
+    const { container } = renderWithLocale(<QuestsSection />);
 
     const allButton = screen.getByRole('button', {
       name: I18N.pt.quests.filterAll,
@@ -80,7 +79,9 @@ describe('Portfolio US1 interactions', () => {
 
     expect(allButton).toHaveAttribute('aria-pressed', 'true');
     expect(fullstackButton).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByRole('article')).toHaveLength(PROJECT_QUESTS.length);
+    expect(container.querySelectorAll('[data-quest-book]')).toHaveLength(
+      PROJECT_QUESTS.length,
+    );
 
     await user.click(fullstackButton);
 
@@ -90,11 +91,15 @@ describe('Portfolio US1 interactions', () => {
 
     expect(fullstackButton).toHaveAttribute('aria-pressed', 'true');
     expect(allButton).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByRole('article')).toHaveLength(expectedFullstackCount);
+    expect(container.querySelectorAll('[data-quest-book]')).toHaveLength(
+      expectedFullstackCount,
+    );
 
     await user.click(allButton);
     expect(allButton).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getAllByRole('article')).toHaveLength(PROJECT_QUESTS.length);
+    expect(container.querySelectorAll('[data-quest-book]')).toHaveLength(
+      PROJECT_QUESTS.length,
+    );
   });
 
   it('supports WAI-ARIA tabs and ArrowLeft/ArrowRight keyboard navigation in #arsenal', async () => {
@@ -630,10 +635,9 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
   });
 });
 
-describe('QuestDetailModal, QuestEmbedPreview & URL safety', () => {
+describe('QuestsSection 3D bookshelf & URL safety', () => {
   afterEach(() => {
     cleanup();
-    document.body.style.overflow = '';
     vi.restoreAllMocks();
   });
 
@@ -650,123 +654,141 @@ describe('QuestDetailModal, QuestEmbedPreview & URL safety', () => {
     expect(isSafeHttpsUrl(undefined)).toBe(false);
   });
 
-  it('opens QuestDetailModal, traps focus, locks body scroll, and closes via button, Escape, and backdrop with focus restoration', async () => {
+  it('updates the description panel on hover/focus and distinguishes external links from internal buttons', async () => {
     const user = userEvent.setup();
-    renderWithLocale(<QuestsSection />);
+    const { container } = renderWithLocale(<QuestsSection />);
 
-    const targetQuest = PROJECT_QUESTS[0];
-    const triggerButton = screen.getByRole('button', {
-      name: `${targetQuest.title.pt} — ${I18N.pt.quests.viewDetails}`,
+    const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl));
+    const internalQuest = PROJECT_QUESTS.find((q) => !isSafeHttpsUrl(q.externalUrl));
+    expect(externalQuest).toBeDefined();
+    expect(internalQuest).toBeDefined();
+
+    const externalBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${externalQuest!.id}"]`,
+    )!;
+    const internalBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${internalQuest!.id}"]`,
+    )!;
+
+    expect(externalBook.tagName).toBe('A');
+    expect(externalBook).toHaveAttribute('target', '_blank');
+    expect(externalBook).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(internalBook.tagName).toBe('BUTTON');
+    expect(internalBook).toHaveAttribute('type', 'button');
+
+    // Hover internal book -> updates panel and hides visitSite link
+    await user.hover(internalBook);
+    const panel = screen.getByRole('article');
+    expect(panel).toHaveTextContent(internalQuest!.title.pt);
+    expect(panel).toHaveTextContent(internalQuest!.projectOverview.pt);
+    expect(panel).toHaveTextContent(internalQuest!.igorRole.pt);
+    expect(
+      within(panel).queryByRole('link', { name: I18N.pt.quests.visitSite }),
+    ).not.toBeInTheDocument();
+
+    // Focus external book -> updates panel and renders visitSite link
+    fireEvent.focus(externalBook);
+    expect(panel).toHaveTextContent(externalQuest!.title.pt);
+    const visitLink = within(panel).getByRole('link', {
+      name: I18N.pt.quests.visitSite,
     });
-
-    // Open modal
-    await user.click(triggerButton);
-
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
-    const labelledBy = dialog.getAttribute('aria-labelledby');
-    expect(labelledBy).toBeTruthy();
-    expect(document.getElementById(labelledBy!)).toHaveTextContent(
-      targetQuest.title.pt,
-    );
-    expect(document.body.style.overflow).toBe('hidden');
-
-    const closeButton = within(dialog).getByRole('button', {
-      name: I18N.pt.quests.closeModal,
-    });
-    expect(closeButton).toHaveFocus();
-
-    // Verify modal content sections
-    expect(dialog).toHaveTextContent(I18N.pt.quests.overviewHeading);
-    expect(dialog).toHaveTextContent(targetQuest.projectOverview.pt);
-    expect(dialog).toHaveTextContent(I18N.pt.quests.roleHeading);
-    expect(dialog).toHaveTextContent(targetQuest.igorRole.pt);
-    expect(dialog).toHaveTextContent(I18N.pt.quests.stackHeading);
-
-    // Focus trap: Shift+Tab from first focusable wraps to last focusable (visit site link)
-    const visitLink = within(dialog).getByRole('link', {
-      name: new RegExp(I18N.pt.quests.visitSite, 'i'),
-    });
-    await user.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(visitLink).toHaveFocus();
-
-    // Tab from last focusable wraps back to close button
-    await user.keyboard('{Tab}');
-    expect(closeButton).toHaveFocus();
-
-    // Close via close button -> restores focus and body overflow
-    await user.click(closeButton);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(document.body.style.overflow).toBe('');
-    expect(triggerButton).toHaveFocus();
-
-    // Re-open and close via Escape
-    await user.click(triggerButton);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(triggerButton).toHaveFocus();
-
-    // Re-open, click inside dialog (should stay open), then click backdrop (should close)
-    await user.click(triggerButton);
-    const reopenedDialog = screen.getByRole('dialog');
-    await user.click(reopenedDialog);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    const backdrop = screen.getByTestId('quest-modal-backdrop');
-    fireEvent.click(backdrop);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(triggerButton).toHaveFocus();
+    expect(visitLink).toHaveAttribute('href', externalQuest!.externalUrl);
+    expect(visitLink).toHaveAttribute('target', '_blank');
+    expect(visitLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('renders native lazy image with error fallback and only renders safe HTTPS external links', () => {
-    const { rerender } = render(
-      <QuestEmbedPreview
-        title="Whitecoat App"
-        domain="FinTech"
-        company="LOW/CODE Agency"
-        previewImage="/images/quests/whitecoat.webp"
-        externalUrl="https://app.whitecoatplanning.com/"
-        unavailableLabel={I18N.pt.quests.previewUnavailable}
-        visitSiteLabel={I18N.pt.quests.visitSite}
-      />,
-    );
+  it('prevents navigation on first tap on touch devices ((hover: none)) and activates the book', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(hover: none)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
 
-    const img = screen.getByRole('img', { name: 'Whitecoat App' });
-    expect(img).toHaveAttribute('loading', 'lazy');
-    expect(img).toHaveAttribute('decoding', 'async');
-    expect(img).toHaveClass('aspect-video', 'object-cover', 'object-top');
+    try {
+      const { container } = renderWithLocale(<QuestsSection />);
+      const secondExternalQuest = PROJECT_QUESTS.filter((q) =>
+        isSafeHttpsUrl(q.externalUrl),
+      )[1];
+      expect(secondExternalQuest).toBeDefined();
 
-    const link = screen.getByRole('link', {
-      name: new RegExp(I18N.pt.quests.visitSite, 'i'),
-    });
-    expect(link).toHaveAttribute('href', 'https://app.whitecoatplanning.com/');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByText('app.whitecoatplanning.com')).toBeInTheDocument();
+      const bookLink = container.querySelector<HTMLAnchorElement>(
+        `[data-quest-book="${secondExternalQuest.id}"]`,
+      )!;
+      expect(bookLink).toHaveAttribute('data-active', 'false');
 
-    // Trigger image load error -> deterministic cartographic fallback
-    fireEvent.error(img);
-    const fallback = screen.getByTestId('quest-preview-fallback');
-    expect(fallback).toHaveTextContent(I18N.pt.quests.previewUnavailable);
-    expect(fallback).toHaveTextContent('LOW/CODE Agency');
-    expect(fallback).toHaveTextContent('FinTech');
-    expect(fallback).toHaveTextContent('Whitecoat App');
+      const firstTap = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+      });
+      fireEvent(bookLink, firstTap);
 
-    // Unsafe externalUrl & missing previewImage
-    rerender(
-      <QuestEmbedPreview
-        title="Unsafe Quest"
-        domain="HealthTech"
-        company="Acme"
-        externalUrl="javascript:alert(1)"
-        unavailableLabel={I18N.pt.quests.previewUnavailable}
-        visitSiteLabel={I18N.pt.quests.visitSite}
-      />,
-    );
+      expect(firstTap.defaultPrevented).toBe(true);
+      expect(bookLink).toHaveAttribute('data-active', 'true');
+      expect(screen.getByRole('article')).toHaveTextContent(
+        secondExternalQuest.title.pt,
+      );
 
-    expect(screen.getByTestId('quest-preview-fallback')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+      // Second tap on already active book allows navigation
+      const secondTap = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+      });
+      fireEvent(bookLink, secondTap);
+      expect(secondTap.defaultPrevented).toBe(false);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('renders fallback cover on image error, updates panel on filter switch, and respects reduced motion', async () => {
+    const user = userEvent.setup();
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const { container } = renderWithLocale(<QuestsSection />);
+      const questsSection = container.querySelector('#quests');
+      expect(questsSection).toHaveAttribute('data-reduced-motion', 'true');
+
+      // Trigger image error on first book
+      const firstQuest = PROJECT_QUESTS[0];
+      const firstImg = screen.getByRole('img', { name: firstQuest.title.pt });
+      fireEvent.error(firstImg);
+
+      const fallback = screen.getByTestId('quest-book-fallback');
+      expect(fallback).toHaveTextContent(firstQuest.title.pt);
+      expect(fallback).toHaveTextContent(firstQuest.domain);
+
+      // Switch filter -> panel updates to first matching quest
+      const mobileFilterButton = screen.getByRole('button', {
+        name: I18N.pt.quests.categories['mobile-agtech'],
+      });
+      await user.click(mobileFilterButton);
+
+      const firstMobileQuest = PROJECT_QUESTS.find(
+        (q) => q.weightCategory === 'mobile-agtech',
+      )!;
+      expect(screen.getByRole('article')).toHaveTextContent(
+        firstMobileQuest.title.pt,
+      );
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });
 
