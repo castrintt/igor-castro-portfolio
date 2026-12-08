@@ -264,6 +264,7 @@ export function QuestsSection() {
               aria-labelledby="quest-panel-title"
               className="rounded-md border border-outline-variant bg-surface-container-low/95 p-6 shadow-2xl sm:p-8 md:bg-surface-container-low/85 md:backdrop-blur-md"
             >
+              <div key={activeQuest.id} className="quest-panel-enter">
               <div className="mb-6 aspect-video max-h-72 w-full overflow-hidden rounded-md border border-outline-variant/70 bg-surface-container">
                 {hasValidPreviewImage && activePreviewImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -273,7 +274,7 @@ export function QuestsSection() {
                     loading="lazy"
                     decoding="async"
                     onError={() => setFailedImageSrc(activePreviewImage)}
-                    className="h-full w-full object-cover object-top"
+                    className="h-full w-full object-cover object-center"
                   />
                 ) : (
                   <div
@@ -368,6 +369,7 @@ export function QuestsSection() {
                   ))}
                 </div>
               </footer>
+              </div>
             </article>
           ) : null}
         </div>

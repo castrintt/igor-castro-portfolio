@@ -1097,6 +1097,7 @@ describe('MoriaDoorsPortal contact dialog', () => {
       expect(rightDoor).toHaveAttribute('data-reduced-motion', 'true');
       expect(leftDoor).toHaveStyle({ transform: 'translateX(-100%)' });
       expect(rightDoor).toHaveStyle({ transform: 'translateX(100%)' });
+      expect(document.querySelector('video')).not.toBeInTheDocument();
     } finally {
       Object.defineProperty(window, 'matchMedia', {
         configurable: true,
@@ -1104,5 +1105,31 @@ describe('MoriaDoorsPortal contact dialog', () => {
         value: originalMatchMedia,
       });
     }
+  });
+
+  it('renders moria-doors.webm video with withBasePath and falls back to SVG door leaves on video error', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(<RiddleFooter />);
+
+    await user.type(
+      screen.getByLabelText(I18N.pt.riddle.promptLabel),
+      'mellon',
+    );
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.riddle.submitLabel }),
+    );
+
+    const video = document.body.querySelector('video');
+    expect(video).toBeInTheDocument();
+    expect(video).toHaveAttribute('src', expect.stringContaining('/video/moria-doors.webm'));
+    expect(video).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('moria-door-left')).toHaveAttribute('hidden');
+
+    fireEvent.error(video!);
+
+    expect(document.body.querySelector('video')).not.toBeInTheDocument();
+    expect(screen.getByTestId('moria-door-left')).not.toHaveAttribute('hidden');
+    expect(screen.getByTestId('moria-door-right')).not.toHaveAttribute('hidden');
+    expect(container).toBeInTheDocument();
   });
 });

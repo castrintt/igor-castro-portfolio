@@ -398,10 +398,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'fullstack',
     featured: false,
     externalUrl: 'https://app.partilhaonline.com/',
-    previewImage: {
-      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
-      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
-    },
+    previewImage: withBasePath('/images/quests/partilha-online-app.webp'),
     projectOverview: {
       pt: 'Aplicação web jurídica por assinatura (app.partilhaonline.com) que simplifica inventários, divórcios e partilhas de bens. Substitui planilhas manuais sujeitas a erros ao organizar herdeiros, patrimônios e dívidas, automatizar cálculos de divisão e gerar pareceres e documentos jurídicos padronizados.',
       en: 'Subscription-based legal web application (app.partilhaonline.com) that simplifies probate inventories, divorces, and asset division. It replaces error-prone manual spreadsheets by organizing heirs, assets, and debts, automating division calculations, and generating standardized legal opinions and documents.',
