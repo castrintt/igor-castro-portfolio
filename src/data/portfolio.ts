@@ -67,8 +67,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Healthcare platform that centralizes operations for care organizations and community health workers, bringing together professional onboarding, member care tracking, session records, billing and payouts, and communications under healthcare privacy compliance (HIPAA).',
     },
     igorRole: {
-      pt: 'Senior Full-Stack Developer na LOW/CODE Agency — arquitetura e entrega ponta a ponta, da modelagem PostgreSQL com Row-Level Security (RLS) e RPCs seguras até pipelines CI/CD, vertical slices com Vitest/Playwright e fluxos assistidos por IA com gates mecânicos.',
-      en: 'Senior Full-Stack Developer at LOW/CODE Agency — end-to-end architecture and delivery from PostgreSQL Row-Level Security (RLS) and secure RPC modeling to CI/CD pipelines, Vitest/Playwright vertical slices, and AI-assisted workflows under mechanical gates.',
+      pt: 'Lead Full-Stack Engineer — Arquitetou a camada de dados multi-tenant com Row-Level Security (RLS) e RPCs seguras para garantir o isolamento de ePHI em conformidade com a HIPAA. Entregou fluxos ponta a ponta para onboarding de profissionais, acompanhamento de cuidados, faturamento/repasses e comunicações, respaldados por testes automatizados em vertical slices e gates de conformidade em CI.',
+      en: 'Lead Full-Stack Engineer — Architected the multi-tenant data layer with Row-Level Security (RLS) and secure RPCs to enforce ePHI isolation under HIPAA compliance. Delivered end-to-end workflows for worker onboarding, member care tracking, billing/payouts, and communications, backed by vertical-slice automated testing and CI compliance gates.',
     },
   },
   {
@@ -109,8 +109,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Financial platform made up of two integrated applications — financial planning and student loan management — helping professionals organize goals, billing, scheduling, and reports in a single experience.',
     },
     igorRole: {
-      pt: 'Senior Full-Stack Developer na LOW/CODE Agency — construção dos dois apps no monorepo Turborepo com lógica de domínio e backend compartilhada em TypeScript, entregas em vertical slices com Vitest/Playwright e revisões de segurança/RLS.',
-      en: 'Senior Full-Stack Developer at LOW/CODE Agency — engineered both apps in a Turborepo monorepo sharing TypeScript domain and backend logic, standardized vertical-slice delivery with Vitest/Playwright, and conducted security/RLS reviews.',
+      pt: 'Lead Full-Stack Engineer — Unificou dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construiu fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
+      en: 'Lead Full-Stack Engineer — Unified two integrated financial products (financial planning and student loan management) into a single monorepo with shared domain and backend business logic. Built core flows for onboarding, billing, scheduling, and reporting while leading RLS security reviews and standardizing E2E test coverage.',
     },
   },
   {
@@ -145,8 +145,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Web and mobile digital solutions for agribusiness, built to help agricultural cooperatives and rural producers manage daily field operations reliably, delivering a 45% gain in operational efficiency.',
     },
     igorRole: {
-      pt: 'Engenheiro de Software na Skadi Tech — desenvolvimento das soluções Web e Mobile com React, React Native, Node.js e Kotlin e projeto de arquiteturas limpas e desacopladas para gestão de cooperativas e propriedades rurais.',
-      en: 'Software Engineer at Skadi Tech — built Web and Mobile solutions with React, React Native, Node.js, and Kotlin, designing clean, decoupled architectures for cooperative and rural property management.',
+      pt: 'Arquiteto Full-Stack & Mobile — Projetou e desenvolveu a arquitetura desacoplada entre backend, web e aplicativos móveis para cooperativas agrícolas e produtores rurais, viabilizando operações confiáveis em campo e contribuindo para um ganho de 45% em eficiência operacional.',
+      en: 'Full-Stack & Mobile Architect — Designed and engineered the decoupled architecture across backend, web, and mobile applications for agricultural cooperatives and rural producers, enabling reliable field operations and contributing to a 45% gain in operational efficiency.',
     },
   },
   {
@@ -176,8 +176,41 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Mission-critical industrial system (Bright Trace) used to trace explosives for Enaex (formerly Britanite), ensuring strict control, safety, and compliance across large-scale operations throughout Brazil.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — arquitetura, desenvolvimento e manutenção contínua do software crítico de rastreabilidade, garantindo confiabilidade operacional com testes automatizados.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — architected, developed, and maintained the critical traceability software, ensuring operational reliability with automated test suites.',
+      pt: 'Engenheiro de Software & Mobile — Reconstruiu e modernizou uma biblioteca nativa em Kotlin de integração com hardware para desbloquear e controlar coletores industriais Honeywell EDA60k e EDA61k. Resolveu desafios de sincronização offline em alto volume, sincronizando até 500.000 códigos de barras entre dispositivos Android legados e modernos (Android 4, 9 e 11) com consulta e validação em banco local abaixo de 1 segundo.',
+      en: 'Software & Mobile Engineer — Rebuilt and modernized a native Kotlin hardware-integration library to unlock and control Honeywell EDA60k and EDA61k industrial scanners. Solved high-volume offline synchronization challenges by syncing up to 500,000 barcodes across legacy and modern Android devices (Android 4, 9, and 11) while guaranteeing local database lookup and validation in under 1 second.',
+    },
+  },
+  {
+    id: 'enaex-app',
+    title: {
+      pt: 'Enaex App — Operações Móveis em Campo',
+      en: 'Enaex App — Mobile Field Operations',
+    },
+    company: 'X-Bits Software and Services',
+    period: {
+      pt: 'Fev 2024 – Set 2026',
+      en: 'Feb 2024 – Sep 2026',
+    },
+    domain: 'Industry',
+    summary: {
+      pt: 'Aplicativo móvel industrial offline-first para leitura manual de códigos de barras, controle de estoque de explosivos e gestão de fogos em campo.',
+      en: 'Offline-first industrial mobile app for manual barcode scanning, explosive inventory control, and multi-day blasting schedule management in the field.',
+    },
+    impactMetric: null,
+    stack: ['TypeScript', 'React Native', 'Kotlin', 'SQLite'],
+    weightCategory: 'mobile-agtech',
+    featured: false,
+    previewImage: {
+      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
+      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
+    },
+    projectOverview: {
+      pt: 'Aplicativo móvel industrial interno desenvolvido para leitura manual de códigos de barras e operações em campo na Enaex. Projetado para operar 90% offline, gerencia estoque de explosivos, movimentações e programações de detonação de múltiplos dias ("fogos"), utilizando conectividade web exclusivamente para sincronização de dados em lote.',
+      en: 'Internal industrial mobile application built for manual barcode scanning and field operations at Enaex. Designed to operate 90% offline, it manages explosive inventory, stock movements, and multi-day blasting schedules ("fogos"), relying on web connectivity exclusively for batch data synchronization.',
+    },
+    igorRole: {
+      pt: 'Engenheiro Mobile & de Software — Construiu e manteve os fluxos móveis offline-first para leitura de códigos de barras, rastreamento de estoque e gestão de fogos de múltiplos dias. Projetou a camada de persistência local e sincronização em lote para garantir execução ininterrupta em campo em ambientes sem conectividade.',
+      en: 'Mobile & Software Engineer — Built and maintained the offline-first mobile workflows for barcode scanning, inventory tracking, and multi-day blast management. Engineered the local data persistence and batch synchronization layer to ensure uninterrupted field execution in zero-connectivity environments.',
     },
   },
   {
@@ -210,15 +243,15 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Modernization program for Schattdecor’s internal corporate systems to replace aging tools, making daily operations faster, more reliable, and easier to maintain, with a 30% boost in system performance.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — modernização de componentes legados utilizando Vue.js e C#/.NET, alcançando 30% de ganho de performance nos sistemas.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — modernized legacy enterprise components using Vue.js and C#/.NET, achieving a 30% improvement in system performance.',
+      pt: 'Desenvolvedor Full-Stack — Liderou a refatoração e modernização de módulos corporativos internos antigos, eliminando gargalos legados, elevando a performance geral dos sistemas em 30% e simplificando a manutenção a longo prazo.',
+      en: 'Full-Stack Developer — Led the refactoring and modernization of aging internal corporate modules, eliminating legacy bottlenecks and improving overall system performance by 30% while simplifying long-term maintenance.',
     },
   },
   {
     id: 'boticario-ux',
     title: {
-      pt: 'Grupo Boticário — Renovação de Interfaces & Fluxos',
-      en: 'Grupo Boticário — UI/UX & Product-Testing Workflows',
+      pt: 'Voluncheers Web — Portal Administrativo (Grupo Boticário)',
+      en: 'Voluncheers Web — Grupo Boticário Admin Portal',
     },
     company: 'X-Bits Software and Services',
     period: {
@@ -227,8 +260,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     },
     domain: 'Retail',
     summary: {
-      pt: 'Renovação de interfaces e fluxos de usabilidade para otimizar processos de teste de produtos entre usuários administrativos e finais, com cobertura de testes automatizados.',
-      en: 'Redesigned UI/UX and usability flows to streamline product-testing workflows for administrative and end users, backed by automated test suites.',
+      pt: 'Portal web administrativo do Grupo Boticário para equipes internas gerenciarem chamados de suporte, acompanharem campanhas de testes de produtos e distribuírem pontos de fidelidade.',
+      en: 'Administrative web portal for Grupo Boticário internal teams to manage support tickets, oversee product-testing campaigns, and distribute loyalty points.',
     },
     impactMetric: null,
     stack: ['React', 'TypeScript', 'Jest', 'Jasmine', 'Cypress'],
@@ -237,12 +270,12 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     externalUrl: 'https://voluncheers.grupoboticario.com.br/Login',
     previewImage: withBasePath('/images/quests/boticario-ux.webp'),
     projectOverview: {
-      pt: 'Plataforma de cocriação e testes de produtos do Grupo Boticário (Voluncheers) que conecta equipes internas e consumidores avaliadores, simplificando o envio de feedbacks e a validação de novos lançamentos.',
-      en: 'Product-testing and co-creation platform for Grupo Boticário (Voluncheers) that connects internal teams and consumer testers, streamlining feedback collection and validation for new product launches.',
+      pt: 'Plataforma web administrativa do Grupo Boticário (voluncheers.grupoboticario.com.br) utilizada por equipes internas para gerenciar chamados de suporte, criar e acompanhar campanhas de testes de produtos e distribuir pontos de fidelidade resgatados pelos consumidores no aplicativo móvel.',
+      en: 'Administrative web platform for Grupo Boticário (voluncheers.grupoboticario.com.br) used by internal teams to manage support tickets, create and oversee product-testing campaigns, and distribute loyalty points redeemed by consumers in the companion mobile app.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — renovação de interfaces e fluxos de usabilidade em React e TypeScript, respaldada por suítes automatizadas em Jest, Jasmine e Cypress.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — redesigned UI/UX and usability flows in React and TypeScript, backed by automated Jest, Jasmine, and Cypress test suites.',
+      pt: 'Desenvolvedor Frontend / Full-Stack — Redesenhou fluxos administrativos, jornadas de usabilidade e interfaces de gestão de campanhas para agilizar a criação de testes, resolução de chamados e distribuição de pontos de fidelidade, com suporte de suítes automatizadas de UI e regressão E2E.',
+      en: 'Frontend / Full-Stack Developer — Redesigned administrative workflows, usability flows, and campaign management interfaces to streamline test creation, ticket resolution, and loyalty-point distribution, backed by automated UI and E2E regression suites.',
     },
   },
   {
@@ -274,8 +307,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Enterprise platform built to organize, store, and process high-volume documents at Extractify, supporting the daily operations of large-scale dental cooperatives with speed and reliability.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — entrega das soluções de gestão documental para operações de cooperativas odontológicas em larga escala, aplicando a pirâmide completa de testes (unitários, integração, UI e E2E) com Jest, Jasmine e Cypress.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — delivered document management solutions for large-scale dental cooperative operations, applying the full testing pyramid (unit, integration, UI, and E2E) with Jest, Jasmine, and Cypress.',
+      pt: 'Desenvolvedor Full-Stack — Desenvolveu os fluxos de ingestão, análise documental com IA e armazenamento para uma plataforma corporativa de alto volume que atende grandes cooperativas odontológicas, transformando arquivos não estruturados em registros operacionais pesquisáveis e auditáveis.',
+      en: 'Full-Stack Developer — Engineered the document ingestion, AI-powered document analysis, and storage workflows for a high-volume enterprise platform serving major dental cooperatives, turning unstructured files into searchable, auditable operational records.',
     },
   },
   {
@@ -307,8 +340,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Enterprise system designed to structure and streamline registration and request workflows at C.Vale, ensuring every submission goes through internal and external checks before final approval.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento dos fluxos de cadastro e solicitação com validação interna e externa para a C.Vale, com cobertura da pirâmide completa de testes (unitários, integração, UI e E2E) em Jest, Jasmine e Cypress.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — developed registration and request workflows with internal and external validation for C.Vale, backed by full-pyramid testing (unit, integration, UI, and E2E) using Jest, Jasmine, and Cypress.',
+      pt: 'Desenvolvedor Full-Stack — Construiu uma plataforma digital de onboarding e gestão documental de propriedades e cooperados com integrações SOAP a bases SAP legadas e sistemas externos. Projetou filas de aprovação em múltiplos níveis para validar envios brutos de clientes antes da autorização final.',
+      en: 'Full-Stack Developer — Built a digital onboarding and property/cooperative document management platform featuring SOAP integrations with legacy SAP databases and external systems. Engineered multi-level approval queues to validate raw customer submissions before final authorization.',
     },
   },
   {
@@ -347,8 +380,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
   {
     id: 'partilha-online',
     title: {
-      pt: 'Partilha Online — Plataforma de Divisão Patrimonial',
-      en: 'Partilha Online — Asset Division SaaS Platform',
+      pt: 'Partilha Online App — Plataforma SaaS Jurídica',
+      en: 'Partilha Online App — Legal Asset-Division SaaS',
     },
     company: 'X-Bits Software and Services',
     period: {
@@ -357,22 +390,56 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     },
     domain: 'Enterprise',
     summary: {
-      pt: 'Sistema SaaS comercializado para advogados e escritórios que automatiza cálculos complexos de partilha de bens, inventários e divórcios, gerando pareceres e documentos padronizados.',
-      en: 'Commercial SaaS platform for lawyers and legal practices that automates complex asset-division calculations, probate inventories, and divorces, generating standardized reports and documents.',
+      pt: 'Plataforma SaaS jurídica por assinatura que automatiza inventários, cálculos de partilha de bens em divórcios e geração padronizada de pareceres e documentos.',
+      en: 'Subscription-based legal SaaS platform automating probate inventories, divorce asset-division calculations, and standardized legal document generation.',
     },
     impactMetric: null,
     stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'REST API'],
     weightCategory: 'fullstack',
     featured: false,
+    externalUrl: 'https://app.partilhaonline.com/',
+    previewImage: {
+      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
+      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
+    },
+    projectOverview: {
+      pt: 'Aplicação web jurídica por assinatura (app.partilhaonline.com) que simplifica inventários, divórcios e partilhas de bens. Substitui planilhas manuais sujeitas a erros ao organizar herdeiros, patrimônios e dívidas, automatizar cálculos de divisão e gerar pareceres e documentos jurídicos padronizados.',
+      en: 'Subscription-based legal web application (app.partilhaonline.com) that simplifies probate inventories, divorces, and asset division. It replaces error-prone manual spreadsheets by organizing heirs, assets, and debts, automating division calculations, and generating standardized legal opinions and documents.',
+    },
+    igorRole: {
+      pt: 'Arquiteto Full-Stack — Arquitetou os módulos centrais de frontend e backend para cálculos de partilha de bens em inventários e divórcios, modelando as regras de domínio com foco rigoroso em segurança de dados, conformidade com a LGPD e geração automatizada de documentos jurídicos.',
+      en: 'Full-Stack Architect — Architected the core frontend and backend modules for probate and divorce asset-division calculations, designing the domain rules with a strict focus on data security, LGPD compliance, and automated legal document generation.',
+    },
+  },
+  {
+    id: 'partilha-online-website',
+    title: {
+      pt: 'Partilha Online Website — Site Institucional & Conversão',
+      en: 'Partilha Online Website — Institutional & Conversion Web',
+    },
+    company: 'X-Bits Software and Services',
+    period: {
+      pt: 'Fev 2024 – Set 2026',
+      en: 'Feb 2024 – Sep 2026',
+    },
+    domain: 'Enterprise',
+    summary: {
+      pt: 'Site institucional e de conversão da plataforma Partilha Online, apresentando fluxos automatizados de divisão patrimonial para profissionais do Direito.',
+      en: 'Institutional and conversion website for the Partilha Online platform, showcasing automated asset-division workflows to legal professionals.',
+    },
+    impactMetric: null,
+    stack: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS'],
+    weightCategory: 'fullstack',
+    featured: false,
     externalUrl: 'https://www.partilhaonline.com/',
     previewImage: withBasePath('/images/quests/partilha-online.webp'),
     projectOverview: {
-      pt: 'Plataforma digital por assinatura para profissionais do Direito que simplifica processos de inventário, divórcio e divisão de bens. Em vez de fazer contas manuais sujeitas a erros, o sistema organiza herdeiros, patrimônios e dívidas, automatiza os cálculos da partilha e gera pareceres e documentos prontos.',
-      en: 'Subscription-based legal software that simplifies probate inventories, divorces, and asset division. Instead of error-prone manual spreadsheets, it organizes heirs, assets, and debts, automates division calculations, and generates standardized legal opinions and documents.',
+      pt: 'Site institucional e de marketing de produto (partilhaonline.com) construído para apresentar a plataforma jurídica Partilha Online, educar profissionais do Direito sobre fluxos automatizados de divisão patrimonial e impulsionar conversões de assinatura SaaS.',
+      en: 'Institutional and product marketing website (partilhaonline.com) built to showcase the Partilha Online legal platform, educate legal professionals on automated asset-division workflows, and drive SaaS subscription conversions.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento full-stack do sistema voltado à partilha de bens em TypeScript, React, Node.js e PostgreSQL.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — full-stack development of the asset-division system in TypeScript, React, Node.js, and PostgreSQL.',
+      pt: 'Desenvolvedor Frontend / Web — Construiu e manteve a experiência web institucional responsiva, com foco em carregamento rápido, posicionamento claro do produto e onboarding fluido de usuários para a plataforma SaaS principal.',
+      en: 'Frontend / Web Developer — Built and maintained the responsive institutional web experience, focusing on fast load times, clear product positioning, and seamless user onboarding into the main SaaS platform.',
     },
   },
   {
@@ -402,15 +469,15 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Corporate time-tracking and work-schedule system that enables employees to clock in and out, track working hours, and monitor daily activities in a simple, centralized interface.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento e evolução de interfaces web responsivas, integração com APIs de jornada e garantia de qualidade e consistência visual nas entregas.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — developed and evolved responsive web interfaces, integrated attendance APIs, and ensured visual consistency and delivery quality.',
+      pt: 'Desenvolvedor Frontend / Full-Stack — Desenvolveu interfaces web responsivas e integrou APIs de ponto para controle de marcações em tempo real, gestão de escalas de trabalho e monitoramento de atividades diárias com alta consistência visual.',
+      en: 'Frontend / Full-Stack Developer — Built responsive web interfaces and integrated attendance APIs to handle real-time clock-in/out tracking, work-schedule management, and daily activity monitoring with high visual consistency.',
     },
   },
   {
     id: 'voluncheers-app',
     title: {
-      pt: 'Voluncheers App',
-      en: 'Voluncheers App',
+      pt: 'Voluncheers App — Aplicativo Móvel (Grupo Boticário)',
+      en: 'Voluncheers App — Grupo Boticário Consumer Mobile App',
     },
     company: 'X-Bits Software and Services',
     period: {
@@ -419,8 +486,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     },
     domain: 'Retail',
     summary: {
-      pt: 'Aplicativo móvel do Grupo Boticário voltado a voluntários e painelistas de testes e pesquisas de produtos, reunindo cadastro, avisos, convites e agenda de participações.',
-      en: 'Grupo Boticário mobile application for volunteers and panelists participating in product tests and research, centralizing profile management, notices, invitations, and participation schedules.',
+      pt: 'Aplicativo móvel para testadores e voluntários do Grupo Boticário participarem de ciclos de testes, enviarem feedbacks, organizarem agendas e acompanharem pontos de fidelidade.',
+      en: 'Consumer mobile app for Grupo Boticário product testers and volunteers to join testing cycles, submit feedback, manage schedules, and track loyalty points.',
     },
     impactMetric: null,
     stack: ['TypeScript', 'React Native', 'REST API', 'Jest'],
@@ -428,12 +495,12 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     featured: false,
     previewImage: withBasePath('/images/quests/voluncheers-app.webp'),
     projectOverview: {
-      pt: 'Aplicativo móvel de voluntariado corporativo e painel de participantes do Grupo Boticário que facilita o cadastro, a atualização de perfil, o recebimento de convites e avisos e o acompanhamento da agenda de testes e pesquisas de novos produtos.',
-      en: 'Mobile application for Grupo Boticário corporate volunteers and product-testing panelists that simplifies registration, profile updates, receiving invitations and notices, and tracking schedules for new product tests and research.',
+      pt: 'Aplicativo móvel voltado aos consumidores testadores e voluntários do Grupo Boticário, permitindo ingressar em ciclos de testes, enviar avaliações de produtos, organizar a agenda pessoal de testes e gerenciar pontos de fidelidade acumulados.',
+      en: 'Consumer-facing mobile application for Grupo Boticário product testers and volunteers, enabling users to join testing cycles, submit product feedback, organize personal testing schedules, and manage earned loyalty points.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento e aprimoramento de fluxos móveis e experiência de uso para o Grupo Boticário, conectando voluntários e painelistas aos ciclos de testes com qualidade e confiabilidade.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — built and refined mobile workflows and user experience for Grupo Boticário, connecting volunteers and panelists to product-testing cycles with high reliability.',
+      pt: 'Desenvolvedor Mobile — Construiu e aprimorou fluxos móveis ponta a ponta para testadores de produtos, cobrindo onboarding em ciclos de testes, organização de agenda, envio de feedbacks e acompanhamento de pontos de fidelidade com foco em usabilidade e confiabilidade.',
+      en: 'Mobile Developer — Built and refined end-to-end mobile workflows for product testers, covering test-cycle onboarding, schedule organization, feedback submission, and loyalty-point tracking with a focus on usability and reliability.',
     },
   },
 ];
