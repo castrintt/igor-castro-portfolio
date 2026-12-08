@@ -1,8 +1,6 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
-import type { CSSProperties, MouseEvent } from 'react';
-import { isSafeHttpsUrl } from '@/lib/url';
+import type { CSSProperties } from 'react';
 import type { Locale, ProjectQuest } from '@/types/portfolio';
 
 export type QuestBookVariant = 'cover' | 'spine';
@@ -13,7 +11,6 @@ export interface QuestBookProps {
   index?: number;
   variant?: QuestBookVariant;
   isActive: boolean;
-  isTouchDevice: boolean;
   featuredBadge: string;
   onActivate: (questId: string) => void;
 }
@@ -115,12 +112,10 @@ export function QuestBook({
   index,
   variant,
   isActive,
-  isTouchDevice,
   featuredBadge,
   onActivate,
 }: QuestBookProps) {
   const title = quest.title[locale];
-  const safeUrl = isSafeHttpsUrl(quest.externalUrl) ? quest.externalUrl : null;
   const accessibleLabel = `${title} — ${quest.domain} (${quest.company})`;
   const seed = index ?? hashQuestId(quest.id);
   const bookVariant: QuestBookVariant =
@@ -182,16 +177,6 @@ export function QuestBook({
 
         <span className="bookshelf-book-effect" aria-hidden="true" />
         <span className="bookshelf-book-light" aria-hidden="true" />
-
-        {safeUrl ? (
-          <span
-            aria-hidden="true"
-            data-testid="quest-book-external-badge"
-            className="pointer-events-none absolute right-2 bottom-2 flex h-5 w-5 items-center justify-center rounded-full bg-obsidian/85 text-primary ring-1 ring-primary/45"
-          >
-            <ArrowUpRight className="h-3 w-3" />
-          </span>
-        ) : null}
       </span>
     </>
   );
@@ -218,15 +203,6 @@ export function QuestBook({
         </span>
 
         <span className="flex w-full shrink-0 flex-col items-center gap-1.5">
-          {safeUrl ? (
-            <span
-              aria-hidden="true"
-              data-testid="quest-book-external-badge"
-              className="pointer-events-none flex h-4 w-4 items-center justify-center rounded-full bg-obsidian/85 text-primary ring-1 ring-primary/45"
-            >
-              <ArrowUpRight className="h-2.5 w-2.5" />
-            </span>
-          ) : null}
           <span
             aria-hidden="true"
             className={`block h-[2px] w-full rounded-full ${palette.ruleClass}`}
@@ -245,49 +221,23 @@ export function QuestBook({
   const handleMouseEnter = () => onActivate(quest.id);
   const handleFocus = () => onActivate(quest.id);
 
-  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (isTouchDevice && !isActive) {
-      event.preventDefault();
-      onActivate(quest.id);
-    }
-  };
-
   return (
     <div className="flex flex-col items-center justify-end">
-      {safeUrl ? (
-        <a
-          href={safeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-quest-book={quest.id}
-          data-book-variant={bookVariant}
-          data-active={isActive ? 'true' : 'false'}
-          aria-label={accessibleLabel}
-          style={bookStyle}
-          onMouseEnter={handleMouseEnter}
-          onFocus={handleFocus}
-          onClick={handleLinkClick}
-          className={bookClassName}
-        >
-          {renderedBook}
-        </a>
-      ) : (
-        <button
-          type="button"
-          data-quest-book={quest.id}
-          data-book-variant={bookVariant}
-          data-active={isActive ? 'true' : 'false'}
-          aria-label={accessibleLabel}
-          aria-pressed={isActive}
-          style={bookStyle}
-          onMouseEnter={handleMouseEnter}
-          onFocus={handleFocus}
-          onClick={() => onActivate(quest.id)}
-          className={bookClassName}
-        >
-          {renderedBook}
-        </button>
-      )}
+      <button
+        type="button"
+        data-quest-book={quest.id}
+        data-book-variant={bookVariant}
+        data-active={isActive ? 'true' : 'false'}
+        aria-label={accessibleLabel}
+        aria-pressed={isActive}
+        style={bookStyle}
+        onMouseEnter={handleMouseEnter}
+        onFocus={handleFocus}
+        onClick={() => onActivate(quest.id)}
+        className={bookClassName}
+      >
+        {renderedBook}
+      </button>
     </div>
   );
 }
