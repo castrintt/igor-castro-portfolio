@@ -1,5 +1,7 @@
+import { withBasePath } from '@/lib/assetPath';
+
 export const DEFAULT_AMBIENT_VOLUME = 0.18;
-export const SHIRE_AMBIENT_AUDIO_SRC = '/audio/shire-ambient.mp3';
+export const SHIRE_AMBIENT_AUDIO_SRC = withBasePath('/audio/shire-ambient.mp3');
 
 const SHIRE_PENTATONIC_FREQUENCIES = [
   293.66, // D4

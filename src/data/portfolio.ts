@@ -1,3 +1,4 @@
+import { withBasePath } from '@/lib/assetPath';
 import type {
   JourneyMilestone,
   ProfileIdentity,
@@ -23,8 +24,8 @@ export const PROFILE_IDENTITY: ProfileIdentity = {
   githubUrl: 'https://github.com/castrintt',
   linkedinUrl: 'https://www.linkedin.com/in/igor-castro-abr/',
   cvPaths: {
-    pt: '/cv/Igor-de-Castro-Abrahao-Curriculo-PT.pdf',
-    en: '/cv/Igor-de-Castro-Abrahao-Resume-EN.pdf',
+    pt: withBasePath('/cv/Igor-de-Castro-Abrahao-Curriculo-PT.pdf'),
+    en: withBasePath('/cv/Igor-de-Castro-Abrahao-Resume-EN.pdf'),
   },
 };
 
@@ -60,7 +61,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'architecture-security',
     featured: true,
     externalUrl: 'https://famenetworkhub.com',
-    previewImage: '/images/quests/mbmw-hub.webp',
+    previewImage: withBasePath('/images/quests/mbmw-hub.webp'),
     projectOverview: {
       pt: 'Plataforma de saúde que centraliza a operação de organizações de cuidado e agentes comunitários, reunindo em um só lugar o credenciamento de profissionais, acompanhamento de pacientes, registro de atendimentos, faturamento e comunicações em conformidade com normas de privacidade médica (HIPAA).',
       en: 'Healthcare platform that centralizes operations for care organizations and community health workers, bringing together professional onboarding, member care tracking, session records, billing and payouts, and communications under healthcare privacy compliance (HIPAA).',
@@ -102,7 +103,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'fullstack',
     featured: true,
     externalUrl: 'https://app.whitecoatplanning.com/',
-    previewImage: '/images/quests/whitecoat.webp',
+    previewImage: withBasePath('/images/quests/whitecoat.webp'),
     projectOverview: {
       pt: 'Plataforma financeira composta por dois aplicativos integrados — planejamento financeiro e gestão de empréstimos estudantis — que ajudam profissionais a organizar metas, cobranças, agendamentos e relatórios em uma única experiência.',
       en: 'Financial platform made up of two integrated applications — financial planning and student loan management — helping professionals organize goals, billing, scheduling, and reports in a single experience.',
@@ -136,8 +137,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'mobile-agtech',
     featured: true,
     previewImage: {
-      pt: '/images/quests/gandalf-internal-pt.webp',
-      en: '/images/quests/gandalf-internal-en.webp',
+      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
+      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
     },
     projectOverview: {
       pt: 'Soluções digitais web e para celular voltadas ao agronegócio, criadas para apoiar cooperativas agrícolas e produtores rurais na gestão diária de suas operações em campo, gerando um ganho de 45% em eficiência operacional.',
@@ -169,7 +170,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'architecture-security',
     featured: false,
     externalUrl: 'https://brightt.enaex.com/login',
-    previewImage: '/images/quests/enaex-traceability.webp',
+    previewImage: withBasePath('/images/quests/enaex-traceability.webp'),
     projectOverview: {
       pt: 'Sistema industrial de alta criticidade (Bright Trace) utilizado para rastrear explosivos da Enaex (antiga Britanite), garantindo controle rigoroso, segurança e conformidade em operações de grande escala em todo o Brasil.',
       en: 'Mission-critical industrial system (Bright Trace) used to trace explosives for Enaex (formerly Britanite), ensuring strict control, safety, and compliance across large-scale operations throughout Brazil.',
@@ -203,7 +204,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'fullstack',
     featured: false,
     externalUrl: 'https://www.schattdecor.com/pt/',
-    previewImage: '/images/quests/schattdecor-legacy.webp',
+    previewImage: withBasePath('/images/quests/schattdecor-legacy.webp'),
     projectOverview: {
       pt: 'Programa de modernização dos sistemas internos da Schattdecor para substituir ferramentas antigas, tornando a operação diária mais rápida, estável e fácil de manter, com um ganho de 30% em desempenho.',
       en: 'Modernization program for Schattdecor’s internal corporate systems to replace aging tools, making daily operations faster, more reliable, and easier to maintain, with a 30% boost in system performance.',
@@ -234,7 +235,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'testing-qa',
     featured: false,
     externalUrl: 'https://voluncheers.grupoboticario.com.br/Login',
-    previewImage: '/images/quests/boticario-ux.webp',
+    previewImage: withBasePath('/images/quests/boticario-ux.webp'),
     projectOverview: {
       pt: 'Plataforma de cocriação e testes de produtos do Grupo Boticário (Voluncheers) que conecta equipes internas e consumidores avaliadores, simplificando o envio de feedbacks e a validação de novos lançamentos.',
       en: 'Product-testing and co-creation platform for Grupo Boticário (Voluncheers) that connects internal teams and consumer testers, streamlining feedback collection and validation for new product launches.',
@@ -265,8 +266,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'testing-qa',
     featured: false,
     previewImage: {
-      pt: '/images/quests/gandalf-internal-pt.webp',
-      en: '/images/quests/gandalf-internal-en.webp',
+      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
+      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
     },
     projectOverview: {
       pt: 'Plataforma corporativa criada para organizar, armazenar e processar grandes volumes de documentos na Extractify, atendendo às rotinas diárias de cooperativas odontológicas em larga escala com agilidade e segurança.',
@@ -298,8 +299,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'testing-qa',
     featured: false,
     previewImage: {
-      pt: '/images/quests/gandalf-internal-pt.webp',
-      en: '/images/quests/gandalf-internal-en.webp',
+      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
+      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
     },
     projectOverview: {
       pt: 'Sistema corporativo desenvolvido para estruturar e simplificar os fluxos de cadastro e abertura de solicitações na C.Vale, garantindo que cada etapa passe por validações internas e externas antes da aprovação final.',
@@ -331,8 +332,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'fullstack',
     featured: false,
     previewImage: {
-      pt: '/images/quests/gandalf-internal-pt.webp',
-      en: '/images/quests/gandalf-internal-en.webp',
+      pt: withBasePath('/images/quests/gandalf-internal-pt.webp'),
+      en: withBasePath('/images/quests/gandalf-internal-en.webp'),
     },
     projectOverview: {
       pt: 'Plataforma completa para restaurantes em Portugal que acompanha toda a jornada do cliente: pedidos, fila da cozinha, controle do tempo de entrega, pagamentos e divisão de conta.',
@@ -364,7 +365,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'fullstack',
     featured: false,
     externalUrl: 'https://www.partilhaonline.com/',
-    previewImage: '/images/quests/partilha-online.webp',
+    previewImage: withBasePath('/images/quests/partilha-online.webp'),
     projectOverview: {
       pt: 'Plataforma digital por assinatura para profissionais do Direito que simplifica processos de inventário, divórcio e divisão de bens. Em vez de fazer contas manuais sujeitas a erros, o sistema organiza herdeiros, patrimônios e dívidas, automatiza os cálculos da partilha e gera pareceres e documentos prontos.',
       en: 'Subscription-based legal software that simplifies probate inventories, divorces, and asset division. Instead of error-prone manual spreadsheets, it organizes heirs, assets, and debts, automates division calculations, and generates standardized legal opinions and documents.',
@@ -395,7 +396,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     weightCategory: 'fullstack',
     featured: false,
     externalUrl: 'https://meupontonewapp.xbits.com.br/',
-    previewImage: '/images/quests/meuponto-xbits.webp',
+    previewImage: withBasePath('/images/quests/meuponto-xbits.webp'),
     projectOverview: {
       pt: 'Sistema corporativo de controle de ponto e jornada de trabalho que permite aos colaboradores registrar entradas e saídas, acompanhar horários e monitorar suas atividades diárias de forma simples e centralizada.',
       en: 'Corporate time-tracking and work-schedule system that enables employees to clock in and out, track working hours, and monitor daily activities in a simple, centralized interface.',
@@ -425,7 +426,7 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     stack: ['TypeScript', 'React Native', 'REST API', 'Jest'],
     weightCategory: 'testing-qa',
     featured: false,
-    previewImage: '/images/quests/voluncheers-app.webp',
+    previewImage: withBasePath('/images/quests/voluncheers-app.webp'),
     projectOverview: {
       pt: 'Aplicativo móvel de voluntariado corporativo e painel de participantes do Grupo Boticário que facilita o cadastro, a atualização de perfil, o recebimento de convites e avisos e o acompanhamento da agenda de testes e pesquisas de novos produtos.',
       en: 'Mobile application for Grupo Boticário corporate volunteers and product-testing panelists that simplifies registration, profile updates, receiving invitations and notices, and tracking schedules for new product tests and research.',

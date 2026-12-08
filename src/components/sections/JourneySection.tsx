@@ -5,6 +5,7 @@ import { ParchmentMapCard } from '@/components/sections/ParchmentMapCard';
 import { useLocale } from '@/context/LocaleContext';
 import { JOURNEY_MILESTONES } from '@/data/portfolio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { withBasePath } from '@/lib/assetPath';
 
 const DESKTOP_MAX_ZOOM_SCALE = 2.8;
 const MOBILE_MAX_ZOOM_SCALE = 1.6;
@@ -235,7 +236,7 @@ export function JourneySection() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element -- Static export requires native <img> for full-bleed WebP cartography */}
         <img
-          src="/images/middle-earth-map.webp"
+          src={withBasePath('/images/middle-earth-map.webp')}
           alt=""
           aria-hidden="true"
           width={2560}

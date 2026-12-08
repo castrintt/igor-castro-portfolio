@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18N } from '@/data/i18n';
 import {
   JOURNEY_MILESTONES,
@@ -8,6 +8,7 @@ import {
   PROJECT_QUESTS,
   TECHNICAL_WEIGHT_GROUPS,
 } from '@/data/portfolio';
+import { withBasePath } from '@/lib/assetPath';
 
 const PHONE_NUMBER_PATTERNS = [
   /\+?55\s*\(?\d{2}\)?\s*9?\d{4}[-.\s]?\d{4}/,
@@ -29,6 +30,25 @@ function collectStrings(value: unknown): string[] {
 }
 
 describe('Portfolio data integrity', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('prepends NEXT_PUBLIC_BASE_PATH in withBasePath only when configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_PATH', '');
+    expect(withBasePath('/images/middle-earth-map.svg')).toBe(
+      '/images/middle-earth-map.svg',
+    );
+
+    vi.stubEnv('NEXT_PUBLIC_BASE_PATH', '/igor-castro-portfolio');
+    expect(withBasePath('/images/middle-earth-map.svg')).toBe(
+      '/igor-castro-portfolio/images/middle-earth-map.svg',
+    );
+    expect(withBasePath('audio/shire-ambient.mp3')).toBe(
+      '/igor-castro-portfolio/audio/shire-ambient.mp3',
+    );
+  });
+
   it('contains zero personal phone numbers across all data and i18n dictionaries', () => {
     const allText = [
       ...collectStrings(PROFILE_IDENTITY),
