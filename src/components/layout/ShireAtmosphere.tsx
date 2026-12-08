@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react';
+'use client';
+
+import { useEffect, useState, type CSSProperties } from 'react';
 
 interface ShireAtmosphereProps {
   reducedMotion: boolean;
@@ -70,6 +72,38 @@ type MotionVarsStyle = CSSProperties & {
  * drifting golden motes, subtle chimney smoke plumes, and warm hobbit-hole window glows.
  */
 export function ShireAtmosphere({ reducedMotion }: ShireAtmosphereProps) {
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      return;
+    }
+
+    let cachedInnerHeight = window.innerHeight || 800;
+
+    const updatePausedState = () => {
+      const shouldPause = document.hidden || window.scrollY > cachedInnerHeight;
+      setIsPaused((prev) => (prev === shouldPause ? prev : shouldPause));
+    };
+
+    const handleResize = () => {
+      cachedInnerHeight = window.innerHeight || 800;
+      updatePausedState();
+    };
+
+    updatePausedState();
+
+    window.addEventListener('scroll', updatePausedState, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+    document.addEventListener('visibilitychange', updatePausedState);
+
+    return () => {
+      window.removeEventListener('scroll', updatePausedState);
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', updatePausedState);
+    };
+  }, [reducedMotion]);
+
   if (reducedMotion) {
     return null;
   }
@@ -78,10 +112,11 @@ export function ShireAtmosphere({ reducedMotion }: ShireAtmosphereProps) {
     <div
       aria-hidden="true"
       data-shire-atmosphere="true"
+      data-paused={isPaused ? 'true' : 'false'}
       className="pointer-events-none absolute inset-0 overflow-hidden"
       style={{ zIndex: 6 }}
     >
-      {WINDOW_GLOWS.map((glow) => {
+      {WINDOW_GLOWS.map((glow, index) => {
         const style: MotionVarsStyle = {
           left: glow.left,
           top: glow.top,
@@ -96,13 +131,15 @@ export function ShireAtmosphere({ reducedMotion }: ShireAtmosphereProps) {
         return (
           <span
             key={glow.id}
-            className="shire-window-glow absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+            className={`shire-window-glow absolute rounded-full ${
+              index > 0 ? 'hidden md:block' : ''
+            }`}
             style={style}
           />
         );
       })}
 
-      {CHIMNEY_PLUMES.map((plume) => {
+      {CHIMNEY_PLUMES.map((plume, index) => {
         const style: MotionVarsStyle = {
           left: plume.left,
           top: plume.top,
@@ -117,13 +154,15 @@ export function ShireAtmosphere({ reducedMotion }: ShireAtmosphereProps) {
         return (
           <span
             key={plume.id}
-            className="shire-smoke absolute -translate-x-1/2 rounded-full"
+            className={`shire-smoke absolute -translate-x-1/2 rounded-full ${
+              index > 0 ? 'hidden md:block' : ''
+            }`}
             style={style}
           />
         );
       })}
 
-      {DUSK_MOTES.map((mote) => {
+      {DUSK_MOTES.map((mote, index) => {
         const style: MotionVarsStyle = {
           left: mote.left,
           top: mote.top,
@@ -137,7 +176,9 @@ export function ShireAtmosphere({ reducedMotion }: ShireAtmosphereProps) {
         return (
           <span
             key={mote.id}
-            className="shire-mote absolute rounded-full"
+            className={`shire-mote absolute rounded-full ${
+              index >= 4 ? 'hidden md:block' : ''
+            }`}
             style={style}
           />
         );

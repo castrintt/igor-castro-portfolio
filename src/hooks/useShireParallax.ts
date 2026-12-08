@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { SHIRE_SCROLL_PROGRESS_CSS_VAR } from '@/components/layout/shireParallax.types';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -8,8 +8,7 @@ export interface UseShireParallaxReturn {
   reducedMotion: boolean;
 }
 
-function computeScrollProgress(): number {
-  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+function computeScrollProgress(maxScroll: number): number {
   if (maxScroll <= 0) {
     return 0;
   }
@@ -32,6 +31,7 @@ export function useShireParallax(
   containerRef: RefObject<HTMLElement | null>,
 ): UseShireParallaxReturn {
   const reducedMotion = useReducedMotion();
+  const lastViewportRef = useRef<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -44,6 +44,20 @@ export function useShireParallax(
     }
 
     let rafId: number | null = null;
+    let cachedMaxScroll = 0;
+
+    const measureGeometry = () => {
+      cachedMaxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+    };
+
+    lastViewportRef.current = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    };
+    measureGeometry();
 
     const applyProgress = () => {
       rafId = null;
@@ -52,7 +66,7 @@ export function useShireParallax(
         return;
       }
 
-      const progress = computeScrollProgress();
+      const progress = computeScrollProgress(cachedMaxScroll);
       target.style.setProperty(SHIRE_SCROLL_PROGRESS_CSS_VAR, String(progress));
     };
 
@@ -63,14 +77,45 @@ export function useShireParallax(
       rafId = window.requestAnimationFrame(applyProgress);
     };
 
+    const handleResize = () => {
+      const currentWidth = window.innerWidth;
+      const currentHeight = window.innerHeight;
+      const lastViewport = lastViewportRef.current;
+
+      if (
+        lastViewport &&
+        currentWidth === lastViewport.width &&
+        Math.abs(currentHeight - lastViewport.height) < 120
+      ) {
+        return;
+      }
+
+      lastViewportRef.current = {
+        width: currentWidth,
+        height: currentHeight,
+      };
+      measureGeometry();
+      scheduleUpdate();
+    };
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        measureGeometry();
+        scheduleUpdate();
+      });
+      resizeObserver.observe(document.documentElement);
+    }
+
     applyProgress();
 
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;

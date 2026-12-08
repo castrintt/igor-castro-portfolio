@@ -8,6 +8,11 @@ interface ShireRasterLayersProps {
   reducedMotion: boolean;
 }
 
+const MOBILE_HIDDEN_LAYER_IDS = new Set<string>([
+  'distant-mountains',
+  'rolling-hills',
+]);
+
 /**
  * Renders the 5 late-afternoon Shire raster WebP parallax layers, a subtle
  * warm-dusk horizon atmospheric glow, and a twilight scrim so foreground
@@ -24,13 +29,15 @@ export function ShireRasterLayers({ reducedMotion }: ShireRasterLayersProps) {
         <div
           key={layer.id}
           data-shire-layer={layer.id}
-          className="absolute inset-y-0 left-0"
+          className={`absolute inset-y-0 left-0${
+            MOBILE_HIDDEN_LAYER_IDS.has(layer.id) ? ' hidden md:block' : ''
+          }`}
           style={{
             width: `${layer.widthPercent}%`,
             zIndex: layer.zIndex,
             transform: getShireLayerTransform(layer, reducedMotion),
             transformOrigin: layer.transformOrigin,
-            willChange: reducedMotion ? undefined : 'transform',
+            backfaceVisibility: 'hidden',
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- Static export requires native <img> for pre-optimized WebP parallax layers */}
@@ -38,6 +45,8 @@ export function ShireRasterLayers({ reducedMotion }: ShireRasterLayersProps) {
             src={layer.assetPath}
             alt=""
             aria-hidden="true"
+            width={1376}
+            height={768}
             decoding="async"
             draggable={false}
             className="h-full w-full object-cover object-bottom"
