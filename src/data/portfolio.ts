@@ -74,8 +74,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
   {
     id: 'whitecoat',
     title: {
-      pt: 'Whitecoat — Planning & Student Loan Apps',
-      en: 'Whitecoat — Planning & Student Loan Apps',
+      pt: 'Whitecoat Planning — Planejamento Financeiro',
+      en: 'Whitecoat Planning — Financial Planning Platform',
     },
     company: 'LOW/CODE Agency',
     period: {
@@ -84,8 +84,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     },
     domain: 'FinTech',
     summary: {
-      pt: 'Construção do Planning App e do Student Loan App em monorepo Turborepo, compartilhando domínio e lógica de backend em TypeScript entre fluxos de planejamento financeiro, onboarding, billing, agendamentos e relatórios.',
-      en: 'Engineered the Planning App and Student Loan App in a Turborepo monorepo, sharing TypeScript domain and backend logic across financial planning, onboarding, billing, scheduling, and reporting workflows.',
+      pt: 'Plataforma de planejamento financeiro para médicos e profissionais de alta renda acompanharem patrimônio líquido, projeções de aposentadoria, fluxo de caixa, cobranças e agendamentos com consultores.',
+      en: 'Financial planning platform enabling physicians and high-income professionals to track net worth, retirement projections, cash flow, billing, and advisor scheduling.',
     },
     impactMetric: {
       pt: 'Vertical slices com Vitest, Playwright & CI',
@@ -105,8 +105,50 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     externalUrl: 'https://app.whitecoatplanning.com/',
     previewImage: withBasePath('/images/quests/whitecoat.webp'),
     projectOverview: {
-      pt: 'Plataforma financeira composta por dois aplicativos integrados — planejamento financeiro e gestão de empréstimos estudantis — que ajudam profissionais a organizar metas, cobranças, agendamentos e relatórios em uma única experiência.',
-      en: 'Financial platform made up of two integrated applications — financial planning and student loan management — helping professionals organize goals, billing, scheduling, and reports in a single experience.',
+      pt: 'Plataforma de planejamento financeiro desenvolvida para médicos e profissionais de alta renda organizarem patrimônio líquido, projeções de aposentadoria, fluxo de caixa, metas financeiras, cobranças e agendamentos com planejadores certificados.',
+      en: 'Financial planning platform built for physicians and high-income professionals to organize net worth, retirement projections, cash flow, financial goals, billing, and consultations with certified planners.',
+    },
+    igorRole: {
+      pt: 'Lead Full-Stack Engineer — Unificou dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construiu fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
+      en: 'Lead Full-Stack Engineer — Unified two integrated financial products (financial planning and student loan management) into a single monorepo with shared domain and backend business logic. Built core flows for onboarding, billing, scheduling, and reporting while leading RLS security reviews and standardizing E2E test coverage.',
+    },
+  },
+  {
+    id: 'whitecoat-student-loan',
+    title: {
+      pt: 'Whitecoat Student Loan — Estratégias de Empréstimos Estudantis',
+      en: 'Whitecoat Student Loan — Student Loan Advice & Repayment',
+    },
+    company: 'LOW/CODE Agency',
+    period: {
+      pt: 'Set 2026 – o momento',
+      en: 'Sep 2026 – Present',
+    },
+    domain: 'FinTech',
+    summary: {
+      pt: 'Plataforma de consultoria e gestão de empréstimos estudantis com análise de dívidas federais e privadas, estratégias de pagamento PSLF/IDR, simulação de perdão e agendamentos com especialistas.',
+      en: 'Student loan advice and repayment platform featuring federal and private loan analysis, PSLF/IDR repayment strategies, forgiveness modeling, and specialist consultations.',
+    },
+    impactMetric: {
+      pt: 'Vertical slices com Vitest, Playwright & CI',
+      en: 'Vertical-slice delivery with Vitest & Playwright',
+    },
+    stack: [
+      'TypeScript',
+      'Turborepo',
+      'Next.js',
+      'React',
+      'Tailwind CSS',
+      'Vitest',
+      'Playwright',
+    ],
+    weightCategory: 'fullstack',
+    featured: true,
+    externalUrl: 'https://app.studentloanadvice.com/',
+    previewImage: withBasePath('/images/quests/whitecoat-student-loan.webp'),
+    projectOverview: {
+      pt: 'Aplicação especializada em consultoria e gestão de empréstimos estudantis que apoia médicos e profissionais na análise de dívidas federais e privadas, definição de estratégias de pagamento PSLF e IDR, simulação de cenários de perdão e acompanhamento com consultores financeiros.',
+      en: 'Specialized student loan advice and repayment management application helping physicians and professionals analyze federal and private loans, evaluate PSLF and IDR repayment strategies, model forgiveness scenarios, and schedule consultations with financial advisors.',
     },
     igorRole: {
       pt: 'Lead Full-Stack Engineer — Unificou dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construiu fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
