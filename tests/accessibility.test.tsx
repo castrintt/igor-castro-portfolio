@@ -1,10 +1,15 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomePage from '@/app/page';
 import { ShireParallaxBackdrop } from '@/components/layout/ShireParallaxBackdrop';
+import { QuestsSection } from '@/components/sections/QuestsSection';
+import { RiddleFooter } from '@/components/sections/RiddleFooter';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { LocaleProvider } from '@/context/LocaleContext';
+import { I18N } from '@/data/i18n';
+import { PROJECT_QUESTS } from '@/data/portfolio';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 
 function mockMatchMedia(reducedMotion: boolean) {
@@ -116,5 +121,47 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
 
     const revealText = screen.getByText('Visible immediately');
     expect(revealText.parentElement).toHaveClass('opacity-100');
+  });
+
+  it('renders QuestDetailModal open with zero axe accessibility violations', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LocaleProvider>
+        <QuestsSection />
+      </LocaleProvider>,
+    );
+
+    const quest = PROJECT_QUESTS[0];
+    const triggerButton = screen.getByRole('button', {
+      name: `${quest.title.pt} — ${I18N.pt.quests.viewDetails}`,
+    });
+
+    await user.click(triggerButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it('renders MoriaDoorsPortal open with zero axe accessibility violations', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LocaleProvider>
+        <RiddleFooter />
+      </LocaleProvider>,
+    );
+
+    await user.type(
+      screen.getByLabelText(I18N.pt.riddle.promptLabel),
+      'mellon',
+    );
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.riddle.submitLabel }),
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
   });
 });
