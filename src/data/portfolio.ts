@@ -67,8 +67,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Healthcare platform that centralizes operations for care organizations and community health workers, bringing together professional onboarding, member care tracking, session records, billing and payouts, and communications under healthcare privacy compliance (HIPAA).',
     },
     igorRole: {
-      pt: 'Lead Full-Stack Engineer — Arquitetou a camada de dados multi-tenant com Row-Level Security (RLS) e RPCs seguras para garantir o isolamento de ePHI em conformidade com a HIPAA. Entregou fluxos ponta a ponta para onboarding de profissionais, acompanhamento de cuidados, faturamento/repasses e comunicações, respaldados por testes automatizados em vertical slices e gates de conformidade em CI.',
-      en: 'Lead Full-Stack Engineer — Architected the multi-tenant data layer with Row-Level Security (RLS) and secure RPCs to enforce ePHI isolation under HIPAA compliance. Delivered end-to-end workflows for worker onboarding, member care tracking, billing/payouts, and communications, backed by vertical-slice automated testing and CI compliance gates.',
+      pt: 'Arquitetei a camada de dados multi-tenant com Row-Level Security (RLS) e RPCs seguras para garantir o isolamento de ePHI em conformidade com a HIPAA. Entreguei fluxos ponta a ponta para onboarding de profissionais, acompanhamento de cuidados, faturamento/repasses e comunicações, respaldados por testes automatizados em vertical slices e gates de conformidade em CI.',
+      en: 'Architected the multi-tenant data layer with Row-Level Security (RLS) and secure RPCs to enforce ePHI isolation under HIPAA compliance. Delivered end-to-end workflows for worker onboarding, member care tracking, billing/payouts, and communications, backed by vertical-slice automated testing and CI compliance gates.',
     },
   },
   {
@@ -109,8 +109,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Financial planning platform built for physicians and high-income professionals to organize net worth, retirement projections, cash flow, financial goals, billing, and consultations with certified planners.',
     },
     igorRole: {
-      pt: 'Lead Full-Stack Engineer — Unificou dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construiu fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
-      en: 'Lead Full-Stack Engineer — Unified two integrated financial products (financial planning and student loan management) into a single monorepo with shared domain and backend business logic. Built core flows for onboarding, billing, scheduling, and reporting while leading RLS security reviews and standardizing E2E test coverage.',
+      pt: 'Unifiquei dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construí fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
+      en: 'Unified two integrated financial products (financial planning and student loan management) into a single monorepo with shared domain and backend business logic. Built core flows for onboarding, billing, scheduling, and reporting while leading RLS security reviews and standardizing E2E test coverage.',
     },
   },
   {
@@ -151,8 +151,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Specialized student loan advice and repayment management application helping physicians and professionals analyze federal and private loans, evaluate PSLF and IDR repayment strategies, model forgiveness scenarios, and schedule consultations with financial advisors.',
     },
     igorRole: {
-      pt: 'Lead Full-Stack Engineer — Unificou dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construiu fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
-      en: 'Lead Full-Stack Engineer — Unified two integrated financial products (financial planning and student loan management) into a single monorepo with shared domain and backend business logic. Built core flows for onboarding, billing, scheduling, and reporting while leading RLS security reviews and standardizing E2E test coverage.',
+      pt: 'Unifiquei dois produtos financeiros integrados (planejamento financeiro e gestão de empréstimos estudantis) em um único monorepo com lógica de domínio e regras de negócio de backend compartilhadas. Construí fluxos centrais de onboarding, cobrança, agendamento e relatórios, liderando revisões de segurança RLS e padronizando a cobertura de testes E2E.',
+      en: 'Unified two integrated financial products (financial planning and student loan management) into a single monorepo with shared domain and backend business logic. Built core flows for onboarding, billing, scheduling, and reporting while leading RLS security reviews and standardizing E2E test coverage.',
     },
   },
   {
@@ -187,8 +187,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Web and mobile digital solutions for agribusiness, built to help agricultural cooperatives and rural producers manage daily field operations reliably, delivering a 45% gain in operational efficiency.',
     },
     igorRole: {
-      pt: 'Arquiteto Full-Stack & Mobile — Projetou e desenvolveu a arquitetura desacoplada entre backend, web e aplicativos móveis para cooperativas agrícolas e produtores rurais, viabilizando operações confiáveis em campo e contribuindo para um ganho de 45% em eficiência operacional.',
-      en: 'Full-Stack & Mobile Architect — Designed and engineered the decoupled architecture across backend, web, and mobile applications for agricultural cooperatives and rural producers, enabling reliable field operations and contributing to a 45% gain in operational efficiency.',
+      pt: 'Projetei e desenvolvi a arquitetura desacoplada entre backend, web e aplicativos móveis para cooperativas agrícolas e produtores rurais, viabilizando operações confiáveis em campo e contribuindo para um ganho de 45% em eficiência operacional.',
+      en: 'Designed and engineered the decoupled architecture across backend, web, and mobile applications for agricultural cooperatives and rural producers, enabling reliable field operations and contributing to a 45% gain in operational efficiency.',
     },
   },
   {
@@ -218,8 +218,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Mission-critical industrial system (Bright Trace) used to trace explosives for Enaex (formerly Britanite), ensuring strict control, safety, and compliance across large-scale operations throughout Brazil.',
     },
     igorRole: {
-      pt: 'Engenheiro de Software & Mobile — Reconstruiu e modernizou uma biblioteca nativa em Kotlin de integração com hardware para desbloquear e controlar coletores industriais Honeywell EDA60k e EDA61k. Resolveu desafios de sincronização offline em alto volume, sincronizando até 500.000 códigos de barras entre dispositivos Android legados e modernos (Android 4, 9 e 11) com consulta e validação em banco local abaixo de 1 segundo.',
-      en: 'Software & Mobile Engineer — Rebuilt and modernized a native Kotlin hardware-integration library to unlock and control Honeywell EDA60k and EDA61k industrial scanners. Solved high-volume offline synchronization challenges by syncing up to 500,000 barcodes across legacy and modern Android devices (Android 4, 9, and 11) while guaranteeing local database lookup and validation in under 1 second.',
+      pt: 'Reconstruí e modernizei uma biblioteca nativa em Kotlin de integração com hardware para desbloquear e controlar coletores industriais Honeywell EDA60k e EDA61k. Resolvi desafios de sincronização offline em alto volume, sincronizando até 500.000 códigos de barras entre dispositivos Android legados e modernos (Android 4, 9 e 11) com consulta e validação em banco local abaixo de 1 segundo.',
+      en: 'Rebuilt and modernized a native Kotlin hardware-integration library to unlock and control Honeywell EDA60k and EDA61k industrial scanners. Solved high-volume offline synchronization challenges by syncing up to 500,000 barcodes across legacy and modern Android devices (Android 4, 9, and 11) while guaranteeing local database lookup and validation in under 1 second.',
     },
   },
   {
@@ -251,8 +251,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Internal industrial mobile application built for manual barcode scanning and field operations at Enaex. Designed to operate 90% offline, it manages explosive inventory, stock movements, and multi-day blasting schedules ("fogos"), relying on web connectivity exclusively for batch data synchronization.',
     },
     igorRole: {
-      pt: 'Engenheiro Mobile & de Software — Construiu e manteve os fluxos móveis offline-first para leitura de códigos de barras, rastreamento de estoque e gestão de fogos de múltiplos dias. Projetou a camada de persistência local e sincronização em lote para garantir execução ininterrupta em campo em ambientes sem conectividade.',
-      en: 'Mobile & Software Engineer — Built and maintained the offline-first mobile workflows for barcode scanning, inventory tracking, and multi-day blast management. Engineered the local data persistence and batch synchronization layer to ensure uninterrupted field execution in zero-connectivity environments.',
+      pt: 'Construí e mantive os fluxos móveis offline-first para leitura de códigos de barras, rastreamento de estoque e gestão de fogos de múltiplos dias. Projetei a camada de persistência local e sincronização em lote para garantir execução ininterrupta em campo em ambientes sem conectividade.',
+      en: 'Built and maintained the offline-first mobile workflows for barcode scanning, inventory tracking, and multi-day blast management. Engineered the local data persistence and batch synchronization layer to ensure uninterrupted field execution in zero-connectivity environments.',
     },
   },
   {
@@ -285,8 +285,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Modernization program for Schattdecor’s internal corporate systems to replace aging tools, making daily operations faster, more reliable, and easier to maintain, with a 30% boost in system performance.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Full-Stack — Liderou a refatoração e modernização de módulos corporativos internos antigos, eliminando gargalos legados, elevando a performance geral dos sistemas em 30% e simplificando a manutenção a longo prazo.',
-      en: 'Full-Stack Developer — Led the refactoring and modernization of aging internal corporate modules, eliminating legacy bottlenecks and improving overall system performance by 30% while simplifying long-term maintenance.',
+      pt: 'Liderei a refatoração e modernização de módulos corporativos internos antigos, eliminando gargalos legados, elevando a performance geral dos sistemas em 30% e simplificando a manutenção a longo prazo.',
+      en: 'Led the refactoring and modernization of aging internal corporate modules, eliminating legacy bottlenecks and improving overall system performance by 30% while simplifying long-term maintenance.',
     },
   },
   {
@@ -316,8 +316,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Administrative web platform for Grupo Boticário (voluncheers.grupoboticario.com.br) used by internal teams to manage support tickets, create and oversee product-testing campaigns, and distribute loyalty points redeemed by consumers in the companion mobile app.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Frontend / Full-Stack — Redesenhou fluxos administrativos, jornadas de usabilidade e interfaces de gestão de campanhas para agilizar a criação de testes, resolução de chamados e distribuição de pontos de fidelidade, com suporte de suítes automatizadas de UI e regressão E2E.',
-      en: 'Frontend / Full-Stack Developer — Redesigned administrative workflows, usability flows, and campaign management interfaces to streamline test creation, ticket resolution, and loyalty-point distribution, backed by automated UI and E2E regression suites.',
+      pt: 'Redesenhei fluxos administrativos, jornadas de usabilidade e interfaces de gestão de campanhas para agilizar a criação de testes, resolução de chamados e distribuição de pontos de fidelidade, com suporte de suítes automatizadas de UI e regressão E2E.',
+      en: 'Redesigned administrative workflows, usability flows, and campaign management interfaces to streamline test creation, ticket resolution, and loyalty-point distribution, backed by automated UI and E2E regression suites.',
     },
   },
   {
@@ -349,8 +349,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Enterprise platform built to organize, store, and process high-volume documents at Extractify, supporting the daily operations of large-scale dental cooperatives with speed and reliability.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Full-Stack — Desenvolveu os fluxos de ingestão, análise documental com IA e armazenamento para uma plataforma corporativa de alto volume que atende grandes cooperativas odontológicas, transformando arquivos não estruturados em registros operacionais pesquisáveis e auditáveis.',
-      en: 'Full-Stack Developer — Engineered the document ingestion, AI-powered document analysis, and storage workflows for a high-volume enterprise platform serving major dental cooperatives, turning unstructured files into searchable, auditable operational records.',
+      pt: 'Desenvolvi os fluxos de ingestão, análise documental com IA e armazenamento para uma plataforma corporativa de alto volume que atende grandes cooperativas odontológicas, transformando arquivos não estruturados em registros operacionais pesquisáveis e auditáveis.',
+      en: 'Engineered the document ingestion, AI-powered document analysis, and storage workflows for a high-volume enterprise platform serving major dental cooperatives, turning unstructured files into searchable, auditable operational records.',
     },
   },
   {
@@ -382,8 +382,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Enterprise system designed to structure and streamline registration and request workflows at C.Vale, ensuring every submission goes through internal and external checks before final approval.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Full-Stack — Construiu uma plataforma digital de onboarding e gestão documental de propriedades e cooperados com integrações SOAP a bases SAP legadas e sistemas externos. Projetou filas de aprovação em múltiplos níveis para validar envios brutos de clientes antes da autorização final.',
-      en: 'Full-Stack Developer — Built a digital onboarding and property/cooperative document management platform featuring SOAP integrations with legacy SAP databases and external systems. Engineered multi-level approval queues to validate raw customer submissions before final authorization.',
+      pt: 'Construí uma plataforma digital de onboarding e gestão documental de propriedades e cooperados com integrações SOAP a bases SAP legadas e sistemas externos. Projetei filas de aprovação em múltiplos níveis para validar envios brutos de clientes antes da autorização final.',
+      en: 'Built a digital onboarding and property/cooperative document management platform featuring SOAP integrations with legacy SAP databases and external systems. Engineered multi-level approval queues to validate raw customer submissions before final authorization.',
     },
   },
   {
@@ -415,8 +415,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'End-to-end restaurant platform in Portugal that supports the entire customer journey, including ordering, kitchen queues, delivery-time tracking, payments, and bill splitting.',
     },
     igorRole: {
-      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento da arquitetura full-stack da plataforma de restaurantes em TypeScript, React, Node.js e PostgreSQL.',
-      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — engineered the full-stack restaurant platform architecture in TypeScript, React, Node.js, and PostgreSQL.',
+      pt: 'Desenvolvi a arquitetura full-stack da plataforma de restaurantes em TypeScript, React, Node.js e PostgreSQL.',
+      en: 'Engineered the full-stack restaurant platform architecture in TypeScript, React, Node.js, and PostgreSQL.',
     },
   },
   {
@@ -446,8 +446,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Subscription-based legal web application (app.partilhaonline.com) that simplifies probate inventories, divorces, and asset division. It replaces error-prone manual spreadsheets by organizing heirs, assets, and debts, automating division calculations, and generating standardized legal opinions and documents.',
     },
     igorRole: {
-      pt: 'Arquiteto Full-Stack — Arquitetou os módulos centrais de frontend e backend para cálculos de partilha de bens em inventários e divórcios, modelando as regras de domínio com foco rigoroso em segurança de dados, conformidade com a LGPD e geração automatizada de documentos jurídicos.',
-      en: 'Full-Stack Architect — Architected the core frontend and backend modules for probate and divorce asset-division calculations, designing the domain rules with a strict focus on data security, LGPD compliance, and automated legal document generation.',
+      pt: 'Arquitetei os módulos centrais de frontend e backend para cálculos de partilha de bens em inventários e divórcios, modelando as regras de domínio com foco rigoroso em segurança de dados, conformidade com a LGPD e geração automatizada de documentos jurídicos.',
+      en: 'Architected the core frontend and backend modules for probate and divorce asset-division calculations, designing the domain rules with a strict focus on data security, LGPD compliance, and automated legal document generation.',
     },
   },
   {
@@ -477,8 +477,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Institutional and product marketing website (partilhaonline.com) built to showcase the Partilha Online legal platform, educate legal professionals on automated asset-division workflows, and drive SaaS subscription conversions.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Frontend / Web — Construiu e manteve a experiência web institucional responsiva, com foco em carregamento rápido, posicionamento claro do produto e onboarding fluido de usuários para a plataforma SaaS principal.',
-      en: 'Frontend / Web Developer — Built and maintained the responsive institutional web experience, focusing on fast load times, clear product positioning, and seamless user onboarding into the main SaaS platform.',
+      pt: 'Construí e mantive a experiência web institucional responsiva, com foco em carregamento rápido, posicionamento claro do produto e onboarding fluido de usuários para a plataforma SaaS principal.',
+      en: 'Built and maintained the responsive institutional web experience, focusing on fast load times, clear product positioning, and seamless user onboarding into the main SaaS platform.',
     },
   },
   {
@@ -508,8 +508,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Corporate time-tracking and work-schedule system that enables employees to clock in and out, track working hours, and monitor daily activities in a simple, centralized interface.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Frontend / Full-Stack — Desenvolveu interfaces web responsivas e integrou APIs de ponto para controle de marcações em tempo real, gestão de escalas de trabalho e monitoramento de atividades diárias com alta consistência visual.',
-      en: 'Frontend / Full-Stack Developer — Built responsive web interfaces and integrated attendance APIs to handle real-time clock-in/out tracking, work-schedule management, and daily activity monitoring with high visual consistency.',
+      pt: 'Desenvolvi interfaces web responsivas e integrei APIs de ponto para controle de marcações em tempo real, gestão de escalas de trabalho e monitoramento de atividades diárias com alta consistência visual.',
+      en: 'Built responsive web interfaces and integrated attendance APIs to handle real-time clock-in/out tracking, work-schedule management, and daily activity monitoring with high visual consistency.',
     },
   },
   {
@@ -538,8 +538,8 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
       en: 'Consumer-facing mobile application for Grupo Boticário product testers and volunteers, enabling users to join testing cycles, submit product feedback, organize personal testing schedules, and manage earned loyalty points.',
     },
     igorRole: {
-      pt: 'Desenvolvedor Mobile — Construiu e aprimorou fluxos móveis ponta a ponta para testadores de produtos, cobrindo onboarding em ciclos de testes, organização de agenda, envio de feedbacks e acompanhamento de pontos de fidelidade com foco em usabilidade e confiabilidade.',
-      en: 'Mobile Developer — Built and refined end-to-end mobile workflows for product testers, covering test-cycle onboarding, schedule organization, feedback submission, and loyalty-point tracking with a focus on usability and reliability.',
+      pt: 'Construí e aprimorei fluxos móveis ponta a ponta para testadores de produtos, cobrindo onboarding em ciclos de testes, organização de agenda, envio de feedbacks e acompanhamento de pontos de fidelidade com foco em usabilidade e confiabilidade.',
+      en: 'Built and refined end-to-end mobile workflows for product testers, covering test-cycle onboarding, schedule organization, feedback submission, and loyalty-point tracking with a focus on usability and reliability.',
     },
   },
 ];
