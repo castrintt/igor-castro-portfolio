@@ -40,7 +40,7 @@ export function HeaderNav() {
         {dictionary.skipLink}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-outline-variant/60 bg-surface/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-outline-variant/60 bg-surface/95 md:bg-surface/85 md:backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-6 sm:px-8">
           <a
             href="#hero"

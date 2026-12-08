@@ -30,10 +30,10 @@ export function ParchmentMapCard({
       data-journey-milestone={milestone.id}
       data-parchment-card="true"
       data-card-open={isOpen ? 'true' : 'false'}
-      className={`relative overflow-hidden rounded-md border-2 border-[#6B4E26] bg-[#EFE2C6]/95 p-5 text-[#23190E] backdrop-blur-sm sm:p-7 ${
+      className={`relative overflow-hidden rounded-md border-2 border-[#6B4E26] bg-[#EFE2C6] p-5 text-[#23190E] md:bg-[#EFE2C6]/95 md:backdrop-blur-sm sm:p-7 ${
         reducedMotion
           ? 'opacity-100'
-          : `transition-all duration-500 ease-out ${
+          : `transition-[transform,opacity] duration-500 ease-out ${
               isOpen
                 ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
                 : 'pointer-events-none translate-y-3 scale-95 opacity-0'

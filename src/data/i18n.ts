@@ -50,6 +50,13 @@ export interface UIMessages {
     featuredBadge: string;
     impactLabel: string;
     emptyState: string;
+    viewDetails: string;
+    visitSite: string;
+    previewUnavailable: string;
+    overviewHeading: string;
+    roleHeading: string;
+    stackHeading: string;
+    closeModal: string;
     categories: Record<WeightCategory, string>;
   };
   arsenal: {
@@ -85,6 +92,18 @@ export interface UIMessages {
     githubLabel: string;
     linkedinLabel: string;
     copyright: string;
+    portalTitle: string;
+    portalSubtitle: string;
+    portalCloseLabel: string;
+    contactNameLabel: string;
+    contactNamePlaceholder: string;
+    contactEmailLabel: string;
+    contactEmailPlaceholder: string;
+    contactMessageLabel: string;
+    contactMessagePlaceholder: string;
+    contactSubmitLabel: string;
+    contactSuccessMessage: string;
+    contactErrorMessage: string;
   };
   locale: {
     switchedToPt: string;
@@ -146,6 +165,13 @@ export const I18N: Record<Locale, UIMessages> = {
       featuredBadge: 'Destaque',
       impactLabel: 'Impacto',
       emptyState: 'Nenhum projeto encontrado para esta categoria.',
+      viewDetails: 'Ver detalhes',
+      visitSite: 'Visitar site',
+      previewUnavailable: 'Prévia visual indisponível — exibindo resumo técnico',
+      overviewHeading: 'Sobre o projeto',
+      roleHeading: 'Minha atuação',
+      stackHeading: 'Stack utilizada',
+      closeModal: 'Fechar detalhes',
       categories: {
         fullstack: 'Full-Stack & SaaS',
         'architecture-security': 'Arquitetura & Segurança',
@@ -192,6 +218,22 @@ export const I18N: Record<Locale, UIMessages> = {
       githubLabel: 'GitHub',
       linkedinLabel: 'LinkedIn',
       copyright: 'Igor de Castro Abrahão · Engenharia de Software Full-Stack',
+      portalTitle: 'Portas de Durin — Canal Direto',
+      portalSubtitle:
+        'As runas de Moria se iluminam. Envie sua mensagem diretamente para iniciar uma conversa técnica.',
+      portalCloseLabel: 'Fechar Portas de Durin',
+      contactNameLabel: 'Nome',
+      contactNamePlaceholder: 'Seu nome completo',
+      contactEmailLabel: 'E-mail',
+      contactEmailPlaceholder: 'voce@exemplo.com',
+      contactMessageLabel: 'Mensagem',
+      contactMessagePlaceholder:
+        'Descreva o projeto, desafio técnico ou oportunidade...',
+      contactSubmitLabel: 'Enviar mensagem',
+      contactSuccessMessage:
+        'Mensagem preparada para envio no seu cliente de e-mail.',
+      contactErrorMessage:
+        'Preencha nome, e-mail válido e mensagem antes de enviar.',
     },
     locale: {
       switchedToPt: 'Idioma alterado para Português (Brasil).',
@@ -251,6 +293,13 @@ export const I18N: Record<Locale, UIMessages> = {
       featuredBadge: 'Featured',
       impactLabel: 'Impact',
       emptyState: 'No projects found for this category.',
+      viewDetails: 'View details',
+      visitSite: 'Visit site',
+      previewUnavailable: 'Visual preview unavailable — showing technical summary',
+      overviewHeading: 'Project overview',
+      roleHeading: 'My role',
+      stackHeading: 'Tech stack',
+      closeModal: 'Close details',
       categories: {
         fullstack: 'Full-Stack & SaaS',
         'architecture-security': 'Architecture & Security',
@@ -297,6 +346,22 @@ export const I18N: Record<Locale, UIMessages> = {
       githubLabel: 'GitHub',
       linkedinLabel: 'LinkedIn',
       copyright: 'Igor de Castro Abrahão · Senior Full-Stack Engineering',
+      portalTitle: 'Doors of Durin — Direct Channel',
+      portalSubtitle:
+        'The runes of Moria awaken. Send your message directly to start a technical conversation.',
+      portalCloseLabel: 'Close Doors of Durin',
+      contactNameLabel: 'Name',
+      contactNamePlaceholder: 'Your full name',
+      contactEmailLabel: 'Email',
+      contactEmailPlaceholder: 'you@example.com',
+      contactMessageLabel: 'Message',
+      contactMessagePlaceholder:
+        'Describe the project, technical challenge, or opportunity...',
+      contactSubmitLabel: 'Send message',
+      contactSuccessMessage:
+        'Message prepared for sending in your email client.',
+      contactErrorMessage:
+        'Please provide your name, a valid email address, and a message before sending.',
     },
     locale: {
       switchedToPt: 'Idioma alterado para Português (Brasil).',

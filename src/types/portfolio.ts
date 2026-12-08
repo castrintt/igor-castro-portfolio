@@ -30,6 +30,10 @@ export interface ProjectQuest {
   stack: string[];
   weightCategory: WeightCategory;
   featured: boolean;
+  externalUrl?: string;
+  previewImage?: string | LocalizedText;
+  projectOverview: LocalizedText;
+  igorRole: LocalizedText;
 }
 
 export type MiddleEarthRealmId =

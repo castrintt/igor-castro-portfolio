@@ -48,29 +48,47 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-gold-glow);
     outline-offset: 3px;
   }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c89b3c #0c0e14;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0c0e14;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #d4af37 0%, #8a6d29 100%);
+    border-radius: 9999px;
+    border: 2px solid #0c0e14;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #f3d26b 0%, #c89b3c 100%);
+  }
 }
 
 @keyframes durinReveal {
   0% {
     opacity: 0;
-    transform: translateY(14px);
-    filter: drop-shadow(0 0 0 rgba(212, 175, 55, 0));
-  }
-  60% {
-    opacity: 0.85;
-    filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.28));
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.14));
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -82,15 +100,11 @@
   box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.75);
   transition:
     border-color 400ms ease-out,
-    box-shadow 400ms ease-out,
     transform 400ms var(--ease-durin);
 }
 
 .quest-card:hover {
-  box-shadow:
-    0 0 28px -4px rgba(212, 175, 55, 0.25),
-    0 16px 40px -12px rgba(0, 0, 0, 0.85);
-  transform: translateY(-2px);
+  transform: translate3d(0, -2px, 0);
 }
 
 .waypoint-glow {
@@ -140,17 +154,27 @@
 
 .shire-mote {
   animation: shireMoteFloat var(--shire-dur, 9s) ease-in-out var(--shire-delay, 0s) infinite;
-  will-change: transform, opacity;
 }
 
 .shire-smoke {
   animation: shireSmokeRise var(--shire-dur, 11s) ease-out var(--shire-delay, 0s) infinite;
-  will-change: transform, opacity;
 }
 
 .shire-window-glow {
+  translate: -50% -50%;
   animation: shireWindowPulse var(--shire-dur, 7s) ease-in-out var(--shire-delay, 0s) infinite;
-  will-change: transform, opacity;
+}
+
+[data-shire-atmosphere='true'][data-paused='true'] .shire-mote,
+[data-shire-atmosphere='true'][data-paused='true'] .shire-smoke,
+[data-shire-atmosphere='true'][data-paused='true'] .shire-window-glow {
+  animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+  [data-shire-layer] {
+    transform: translate3d(0, 0, 0) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
