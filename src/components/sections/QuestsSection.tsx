@@ -43,34 +43,10 @@ export function QuestsSection() {
   const [selectedQuestId, setSelectedQuestId] = useState<string | null>(
     PROJECT_QUESTS[0]?.id ?? null,
   );
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
   const shelfRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      typeof window.matchMedia !== 'function'
-    ) {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia('(hover: none)');
-    const syncTouchState = () => {
-      setIsTouchDevice(mediaQuery.matches);
-    };
-
-    syncTouchState();
-
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', syncTouchState);
-      return () => mediaQuery.removeEventListener('change', syncTouchState);
-    }
-
-    return;
-  }, []);
 
   const filteredQuests =
     activeFilter === 'all'
@@ -236,7 +212,6 @@ export function QuestsSection() {
                           index={index}
                           variant={variant}
                           isActive={isActive}
-                          isTouchDevice={isTouchDevice}
                           featuredBadge={dictionary.quests.featuredBadge}
                           onActivate={setSelectedQuestId}
                         />

@@ -6,6 +6,7 @@ import { AmbientAudioControl } from '@/components/layout/AmbientAudioControl';
 import { HeaderNav } from '@/components/layout/HeaderNav';
 import { ArsenalSection } from '@/components/sections/ArsenalSection';
 import { JourneySection } from '@/components/sections/JourneySection';
+import { QuestBook } from '@/components/sections/QuestBook';
 import { QuestsSection } from '@/components/sections/QuestsSection';
 import { RiddleFooter } from '@/components/sections/RiddleFooter';
 import { isSafeHttpsUrl } from '@/lib/url';
@@ -633,6 +634,124 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
       });
     }
   });
+
+  it('keeps JourneySection map img eager/sync and ignores small mobile URL-bar height shifts on resize', () => {
+    const originalInnerWidth = window.innerWidth;
+    const originalInnerHeight = window.innerHeight;
+    const originalRaf = window.requestAnimationFrame;
+    const rafQueue: FrameRequestCallback[] = [];
+    const rafSpy = vi.fn((cb: FrameRequestCallback) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    });
+    const flushRaf = () => {
+      while (rafQueue.length > 0) {
+        const cb = rafQueue.shift()!;
+        cb(0);
+      }
+    };
+    window.requestAnimationFrame = rafSpy as unknown as typeof window.requestAnimationFrame;
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 390,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      writable: true,
+      value: 844,
+    });
+
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 4000,
+      left: 0,
+      right: 390,
+      width: 390,
+      height: 4000,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    try {
+      const { container } = renderWithLocale(<JourneySection />);
+
+      const mapImg = container.querySelector('img[src*="middle-earth-map.webp"]');
+      expect(mapImg).toHaveAttribute('loading', 'eager');
+      expect(mapImg).toHaveAttribute('decoding', 'sync');
+
+      const stageLayer = container.querySelector<HTMLElement>('[data-map-stage-layer="true"]')!;
+      const mapFrame = container.querySelector<HTMLElement>('[data-map-frame="true"]')!;
+      const mapCamera = container.querySelector<HTMLElement>('[data-map-camera="true"]')!;
+      const routeLine = container.querySelector<SVGPathElement>('[data-journey-line="true"]')!;
+
+      expect(stageLayer).not.toHaveClass('will-change-[opacity,transform]');
+      expect(mapFrame).not.toHaveClass('will-change-transform');
+      expect(mapFrame.style.contain).toBe('layout style paint');
+      expect(mapFrame.style.boxShadow).toBe('');
+      expect(mapCamera).toHaveClass('will-change-transform', 'backface-hidden');
+
+      // On mobile (< 768px), outer stage vars & route draw progress are locked to 1
+      expect(stageLayer.style.getPropertyValue('--map-stage-opacity')).toBe('1');
+      expect(stageLayer.style.getPropertyValue('--map-stage-scale')).toBe('1');
+      expect(stageLayer.style.getPropertyValue('--map-frame-scale')).toBe('1');
+      expect(routeLine.style.getPropertyValue('--journey-draw-progress')).toBe('1');
+
+      // Scrolling on mobile updates cameraEl only, without repainting route or outer stage
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        writable: true,
+        value: 1000,
+      });
+      fireEvent.scroll(window);
+      flushRaf();
+      expect(routeLine.style.getPropertyValue('--journey-draw-progress')).toBe('1');
+      expect(stageLayer.style.getPropertyValue('--map-frame-scale')).toBe('1');
+      expect(mapCamera.style.getPropertyValue('--map-scale')).not.toBe('');
+
+      rectSpy.mockClear();
+      rafSpy.mockClear();
+
+      // Small URL-bar height shift (same innerWidth, container height unchanged) -> no rAF camera re-schedule
+      Object.defineProperty(window, 'innerHeight', {
+        configurable: true,
+        writable: true,
+        value: 780,
+      });
+      fireEvent(window, new Event('resize'));
+      expect(rafSpy).not.toHaveBeenCalled();
+
+      // Width change to desktop (>= 768px) -> re-measures geometry and enables progressive route draw
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: 1280,
+      });
+      fireEvent(window, new Event('resize'));
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+      flushRaf();
+      expect(routeLine.style.getPropertyValue('--journey-draw-progress')).not.toBe('1');
+    } finally {
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        writable: true,
+        value: 0,
+      });
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalInnerWidth,
+      });
+      Object.defineProperty(window, 'innerHeight', {
+        configurable: true,
+        writable: true,
+        value: originalInnerHeight,
+      });
+      window.requestAnimationFrame = originalRaf;
+    }
+  });
 });
 
 describe('QuestsSection 3D bookshelf & URL safety', () => {
@@ -659,7 +778,7 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
     expect(isSafeHttpsUrl(undefined)).toBe(false);
   });
 
-  it('updates the description panel on hover/focus and distinguishes external links from internal buttons', async () => {
+  it('renders all books as buttons that activate the description panel and only renders Visit Site link inside the detail card', async () => {
     const user = userEvent.setup();
     const { container } = renderWithLocale(<QuestsSection />);
 
@@ -675,9 +794,9 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
       `[data-quest-book="${internalQuest!.id}"]`,
     )!;
 
-    expect(externalBook.tagName).toBe('A');
-    expect(externalBook).toHaveAttribute('target', '_blank');
-    expect(externalBook).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(externalBook.tagName).toBe('BUTTON');
+    expect(externalBook).toHaveAttribute('type', 'button');
+    expect(externalBook).not.toHaveAttribute('href');
     expect(internalBook.tagName).toBe('BUTTON');
     expect(internalBook).toHaveAttribute('type', 'button');
 
@@ -691,7 +810,7 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
       within(panel).queryByRole('link', { name: I18N.pt.quests.visitSite }),
     ).not.toBeInTheDocument();
 
-    // Focus external book -> updates panel and renders visitSite link
+    // Focus external book -> updates panel and renders visitSite link in the detail card
     fireEvent.focus(externalBook);
     expect(panel).toHaveTextContent(externalQuest!.title.pt);
     const visitLink = within(panel).getByRole('link', {
@@ -702,53 +821,109 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
     expect(visitLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('prevents navigation on first tap on touch devices ((hover: none)) and activates the book', () => {
+  it('activates the card on click without rendering an <a> link on books on both touch and desktop, while Visit Site link in detail card works', () => {
     const originalMatchMedia = window.matchMedia;
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === '(hover: none)',
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    const runBookClickCheck = (isTouch: boolean) => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: isTouch && query === '(hover: none)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
 
-    try {
-      const { container } = renderWithLocale(<QuestsSection />);
+      const { container, unmount } = renderWithLocale(<QuestsSection />);
       const secondExternalQuest = PROJECT_QUESTS.filter((q) =>
         isSafeHttpsUrl(q.externalUrl),
       )[1];
       expect(secondExternalQuest).toBeDefined();
 
-      const bookLink = container.querySelector<HTMLAnchorElement>(
+      expect(container.querySelectorAll('a[data-quest-book]')).toHaveLength(0);
+
+      const bookButton = container.querySelector<HTMLButtonElement>(
         `[data-quest-book="${secondExternalQuest.id}"]`,
       )!;
-      expect(bookLink).toHaveAttribute('data-active', 'false');
+      expect(bookButton.tagName).toBe('BUTTON');
+      expect(bookButton).toHaveAttribute('data-active', 'false');
 
-      const firstTap = new MouseEvent('click', {
+      fireEvent.click(bookButton);
+      expect(bookButton).toHaveAttribute('data-active', 'true');
+      const panel = screen.getByRole('article');
+      expect(panel).toHaveTextContent(secondExternalQuest.title.pt);
+
+      // Second click keeps card active and never navigates from the book
+      fireEvent.click(bookButton);
+      expect(bookButton).toHaveAttribute('data-active', 'true');
+
+      // Visit Site link inside detail card opens the external URL
+      const visitLink = within(panel).getByRole('link', {
+        name: I18N.pt.quests.visitSite,
+      });
+      expect(visitLink).toHaveAttribute('href', secondExternalQuest.externalUrl);
+      const visitClick = new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
       });
-      fireEvent(bookLink, firstTap);
+      fireEvent(visitLink, visitClick);
+      expect(visitClick.defaultPrevented).toBe(false);
 
-      expect(firstTap.defaultPrevented).toBe(true);
-      expect(bookLink).toHaveAttribute('data-active', 'true');
-      expect(screen.getByRole('article')).toHaveTextContent(
-        secondExternalQuest.title.pt,
-      );
+      unmount();
+    };
 
-      // Second tap on already active book allows navigation
-      const secondTap = new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true,
-      });
-      fireEvent(bookLink, secondTap);
-      expect(secondTap.defaultPrevented).toBe(false);
+    try {
+      runBookClickCheck(true);
+      runBookClickCheck(false);
     } finally {
       window.matchMedia = originalMatchMedia;
     }
+  });
+
+  it('renders QuestBook as a button and calls onActivate on click for quests with or without externalUrl', () => {
+    const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl))!;
+    const internalQuest = PROJECT_QUESTS.find((q) => !isSafeHttpsUrl(q.externalUrl))!;
+    const onActivate = vi.fn();
+
+    const { container, rerender } = render(
+      <QuestBook
+        quest={externalQuest}
+        locale="pt"
+        isActive={false}
+        featuredBadge="Destaque"
+        onActivate={onActivate}
+      />,
+    );
+
+    const externalBook = container.querySelector<HTMLButtonElement>(
+      `[data-quest-book="${externalQuest.id}"]`,
+    )!;
+    expect(externalBook.tagName).toBe('BUTTON');
+    expect(externalBook).toHaveAttribute('type', 'button');
+
+    fireEvent.click(externalBook);
+    fireEvent.click(externalBook);
+    expect(onActivate).toHaveBeenCalledTimes(2);
+    expect(onActivate).toHaveBeenLastCalledWith(externalQuest.id);
+
+    rerender(
+      <QuestBook
+        quest={internalQuest}
+        locale="pt"
+        isActive={false}
+        featuredBadge="Destaque"
+        onActivate={onActivate}
+      />,
+    );
+
+    const internalBook = container.querySelector<HTMLButtonElement>(
+      `[data-quest-book="${internalQuest.id}"]`,
+    )!;
+    expect(internalBook.tagName).toBe('BUTTON');
+    fireEvent.click(internalBook);
+    expect(onActivate).toHaveBeenCalledTimes(3);
+    expect(onActivate).toHaveBeenLastCalledWith(internalQuest.id);
   });
 
   it('renders typographic book covers and spine variants, panel preview image with error fallback, and updates panel on filter switch', async () => {
@@ -781,18 +956,9 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
       }
     }
 
-    const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl))!;
-    const internalQuest = PROJECT_QUESTS.find((q) => !isSafeHttpsUrl(q.externalUrl))!;
     expect(
-      container.querySelector(
-        `[data-quest-book="${externalQuest.id}"] [data-testid="quest-book-external-badge"]`,
-      ),
-    ).toBeInTheDocument();
-    expect(
-      container.querySelector(
-        `[data-quest-book="${internalQuest.id}"] [data-testid="quest-book-external-badge"]`,
-      ),
-    ).toBeNull();
+      container.querySelectorAll('[data-testid="quest-book-external-badge"]'),
+    ).toHaveLength(0);
 
     // Panel renders activeQuest's previewImage and falls back on error
     const firstQuest = PROJECT_QUESTS[0];
