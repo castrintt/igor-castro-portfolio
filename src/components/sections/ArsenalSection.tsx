@@ -92,7 +92,7 @@ export function ArsenalSection() {
         id={`arsenal-panel-${activeGroup.id}`}
         aria-labelledby={`arsenal-tab-${activeGroup.id}`}
         tabIndex={0}
-        className="rounded-md border border-outline-variant bg-surface-container-low/80 p-6 backdrop-blur-md sm:p-8"
+        className="rounded-md border border-outline-variant bg-surface-container-low/95 p-6 md:bg-surface-container-low/80 md:backdrop-blur-md sm:p-8"
       >
         <p className="mb-6 font-mono text-xs text-on-surface-variant sm:text-sm">
           {activeGroup.subtitle[locale]}

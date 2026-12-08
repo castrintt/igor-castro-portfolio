@@ -7,7 +7,6 @@ import {
   GraduationCap,
   MapPin,
 } from 'lucide-react';
-import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { useLocale } from '@/context/LocaleContext';
 import { PROFILE_IDENTITY } from '@/data/portfolio';
 
@@ -19,7 +18,7 @@ export function HeroSection() {
       id="hero"
       className="relative mx-auto max-w-6xl px-6 pt-14 pb-20 sm:px-8 lg:pt-20 lg:pb-24"
     >
-      <div className="durin-fade relative overflow-hidden rounded-lg border border-outline-variant/80 bg-surface-container-low/75 px-6 py-14 backdrop-blur-md sm:px-12 lg:px-16 lg:py-20">
+      <div className="durin-fade relative overflow-hidden rounded-lg border border-outline-variant/80 bg-surface-container-low/95 px-6 py-14 md:bg-surface-container-low/75 md:backdrop-blur-md sm:px-12 lg:px-16 lg:py-20">
         <svg
           className="pointer-events-none absolute inset-x-0 top-0 h-full w-full opacity-20"
           viewBox="0 0 1100 520"
@@ -95,39 +94,37 @@ export function HeroSection() {
             </a>
           </div>
 
-          <ScrollReveal delayMs={100} className="w-full max-w-3xl">
-            <div className="mt-4 grid w-full grid-cols-1 gap-3 border-t border-outline-variant/60 pt-6 text-left sm:grid-cols-2">
-              <div className="flex items-start gap-3 rounded-md border border-outline-variant/60 bg-surface-container/60 px-4 py-3">
-                <GraduationCap
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-mono text-[11px] tracking-wider text-on-surface-variant uppercase">
-                    {dictionary.hero.educationLabel}
-                  </p>
-                  <p className="text-sm text-on-surface">
-                    {PROFILE_IDENTITY.education[locale]}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-md border border-outline-variant/60 bg-surface-container/60 px-4 py-3">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-mono text-[11px] tracking-wider text-on-surface-variant uppercase">
-                    {dictionary.hero.locationLabel}
-                  </p>
-                  <p className="text-sm text-on-surface">
-                    {PROFILE_IDENTITY.location[locale]}
-                  </p>
-                </div>
+          <div className="mt-4 grid w-full max-w-3xl grid-cols-1 gap-3 border-t border-outline-variant/60 pt-6 text-left sm:grid-cols-2">
+            <div className="flex items-start gap-3 rounded-md border border-outline-variant/60 bg-surface-container/60 px-4 py-3">
+              <GraduationCap
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="font-mono text-[11px] tracking-wider text-on-surface-variant uppercase">
+                  {dictionary.hero.educationLabel}
+                </p>
+                <p className="text-sm text-on-surface">
+                  {PROFILE_IDENTITY.education[locale]}
+                </p>
               </div>
             </div>
-          </ScrollReveal>
+
+            <div className="flex items-start gap-3 rounded-md border border-outline-variant/60 bg-surface-container/60 px-4 py-3">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="font-mono text-[11px] tracking-wider text-on-surface-variant uppercase">
+                  {dictionary.hero.locationLabel}
+                </p>
+                <p className="text-sm text-on-surface">
+                  {PROFILE_IDENTITY.location[locale]}
+                </p>
+              </div>
+            </div>
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2 font-mono text-xs">
             <a

@@ -69,10 +69,10 @@ export function ScrollReveal({
       className={`${
         reducedMotion
           ? 'opacity-100'
-          : `transition-all duration-700 ease-out will-change-transform ${
+          : `transition-[opacity,transform] duration-700 ease-out ${
               shouldShow
                 ? 'translate-y-0 opacity-100'
-                : 'translate-y-4 opacity-0'
+                : 'translate-y-4 opacity-0 will-change-transform'
             }`
       } ${className}`.trim()}
     >
