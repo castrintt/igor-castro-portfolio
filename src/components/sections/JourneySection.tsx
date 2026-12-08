@@ -52,6 +52,7 @@ export function JourneySection() {
     scrollableDistance: 1,
     viewportHeight: 800,
     maxZoomScale: DESKTOP_MAX_ZOOM_SCALE,
+    isMobile: false,
   });
   const [activeSlot, setActiveSlot] = useState<ActiveSlotState>({
     index: 0,
@@ -83,27 +84,47 @@ export function JourneySection() {
     }
 
     let rafId = 0;
+    let lastMeasuredWidth = window.innerWidth;
+    let lastMeasuredContainerHeight = containerEl.getBoundingClientRect().height;
 
-    const measureGeometry = () => {
-      const rect = containerEl.getBoundingClientRect();
+    const measureGeometry = (measuredRect?: DOMRect) => {
+      const rect = measuredRect ?? containerEl.getBoundingClientRect();
       const viewportHeight =
         window.innerHeight || document.documentElement.clientHeight || 800;
+      const isMobile = window.innerWidth < DESKTOP_BREAKPOINT_PX;
       geometryRef.current = {
         containerTop: window.scrollY + rect.top,
         viewportHeight,
         scrollableDistance: Math.max(rect.height - viewportHeight, 1),
         maxZoomScale: getMaxZoomScale(),
+        isMobile,
       };
+
+      if (isMobile) {
+        if (stageLayerEl) {
+          stageLayerEl.style.setProperty('--map-stage-opacity', '1');
+          stageLayerEl.style.setProperty('--map-stage-scale', '1');
+          stageLayerEl.style.setProperty('--map-frame-scale', '1');
+        }
+        if (routeEl) {
+          routeEl.style.setProperty('--journey-draw-progress', '1');
+        }
+      }
     };
 
     const updateCamera = () => {
       rafId = 0;
-      const { containerTop, scrollableDistance, viewportHeight, maxZoomScale } =
-        geometryRef.current;
+      const {
+        containerTop,
+        scrollableDistance,
+        viewportHeight,
+        maxZoomScale,
+        isMobile,
+      } = geometryRef.current;
       const rectTop = containerTop - window.scrollY;
       const progress = Math.min(1, Math.max(0, -rectTop / scrollableDistance));
 
-      if (stageLayerEl) {
+      if (stageLayerEl && !isMobile) {
         const enterRaw = Math.min(
           1,
           Math.max(
@@ -139,7 +160,7 @@ export function JourneySection() {
         zoomFactor = 1 - smoothstep(0.7, 1, local);
       }
 
-      if (stageLayerEl) {
+      if (stageLayerEl && !isMobile) {
         const frameScale = 0.92 + 0.08 * zoomFactor;
         stageLayerEl.style.setProperty(
           '--map-frame-scale',
@@ -149,14 +170,14 @@ export function JourneySection() {
 
       const scale = 1 + zoomFactor * (maxZoomScale - 1);
       const { xPercent, yPercent } = JOURNEY_MILESTONES[index].realm.mapPosition;
-      const tx = zoomFactor * scale * (50 - xPercent);
-      const ty = zoomFactor * scale * (50 - yPercent);
+      const tx = -50 + zoomFactor * scale * (50 - xPercent);
+      const ty = -50 + zoomFactor * scale * (50 - yPercent);
 
       cameraEl.style.setProperty('--map-scale', scale.toFixed(4));
       cameraEl.style.setProperty('--map-tx', `${tx.toFixed(3)}%`);
       cameraEl.style.setProperty('--map-ty', `${ty.toFixed(3)}%`);
 
-      if (routeEl) {
+      if (routeEl && !isMobile) {
         routeEl.style.setProperty('--journey-draw-progress', progress.toFixed(4));
       }
 
@@ -176,18 +197,27 @@ export function JourneySection() {
     };
 
     const handleResize = () => {
-      measureGeometry();
+      const currentWidth = window.innerWidth;
+      const rect = containerEl.getBoundingClientRect();
+      const currentContainerHeight = rect.height;
+      const widthChanged = currentWidth !== lastMeasuredWidth;
+      const heightChangedSignificantly =
+        Math.abs(currentContainerHeight - lastMeasuredContainerHeight) > 150;
+
+      if (!widthChanged && !heightChangedSignificantly) {
+        return;
+      }
+
+      lastMeasuredWidth = currentWidth;
+      lastMeasuredContainerHeight = currentContainerHeight;
+      measureGeometry(rect);
       scheduleUpdate();
     };
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        measureGeometry();
-        scheduleUpdate();
-      });
+      resizeObserver = new ResizeObserver(handleResize);
       resizeObserver.observe(containerEl);
-      resizeObserver.observe(document.documentElement);
     }
 
     measureGeometry();
@@ -231,7 +261,7 @@ export function JourneySection() {
 
   const activeMilestone = JOURNEY_MILESTONES[activeSlot.index];
 
-  const mapSurface = useMemo(
+  const staticMapLayers = useMemo(
     () => (
       <>
         {/* eslint-disable-next-line @next/next/no-img-element -- Static export requires native <img> for full-bleed WebP cartography */}
@@ -241,8 +271,8 @@ export function JourneySection() {
           aria-hidden="true"
           width={2560}
           height={1440}
-          loading="lazy"
-          decoding="async"
+          loading="eager"
+          decoding="sync"
           draggable={false}
           className="h-full w-full object-fill opacity-90 select-none"
         />
@@ -278,40 +308,44 @@ export function JourneySection() {
             }}
           />
         </svg>
-
-        {JOURNEY_MILESTONES.map((milestone, index) => {
-          const isCurrentFocus = !reducedMotion && activeSlot.index === index;
-          return (
-            <button
-              key={milestone.id}
-              type="button"
-              data-journey-pin={milestone.realm.id}
-              aria-label={`${index + 1}. ${milestone.realm.name[locale]} — ${milestone.company}`}
-              aria-pressed={isCurrentFocus}
-              onClick={() => scrollToMilestone(index)}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 transition-transform duration-300 focus-visible:outline-2 focus-visible:outline-[#7F1D1D] ${
-                isCurrentFocus
-                  ? 'z-20 scale-125 bg-[#7F1D1D] text-[#FAF3E3] shadow-[0_0_16px_rgba(127,29,29,0.7)]'
-                  : 'z-10 scale-100 bg-[#EFE2C6] text-[#4A2E10] ring-2 ring-[#6B4E26] hover:scale-110'
-              }`}
-              style={{
-                left: `${milestone.realm.mapPosition.xPercent}%`,
-                top: `${milestone.realm.mapPosition.yPercent}%`,
-              }}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                fill="currentColor"
-              >
-                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6Z" />
-              </svg>
-            </button>
-          );
-        })}
       </>
     ),
+    [reducedMotion],
+  );
+
+  const mapPins = useMemo(
+    () =>
+      JOURNEY_MILESTONES.map((milestone, index) => {
+        const isCurrentFocus = !reducedMotion && activeSlot.index === index;
+        return (
+          <button
+            key={milestone.id}
+            type="button"
+            data-journey-pin={milestone.realm.id}
+            aria-label={`${index + 1}. ${milestone.realm.name[locale]} — ${milestone.company}`}
+            aria-pressed={isCurrentFocus}
+            onClick={() => scrollToMilestone(index)}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 transition-transform duration-300 focus-visible:outline-2 focus-visible:outline-[#7F1D1D] ${
+              isCurrentFocus
+                ? 'z-20 scale-125 bg-[#7F1D1D] text-[#FAF3E3] shadow-[0_0_16px_rgba(127,29,29,0.7)]'
+                : 'z-10 scale-100 bg-[#EFE2C6] text-[#4A2E10] ring-2 ring-[#6B4E26] hover:scale-110'
+            }`}
+            style={{
+              left: `${milestone.realm.mapPosition.xPercent}%`,
+              top: `${milestone.realm.mapPosition.yPercent}%`,
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+              fill="currentColor"
+            >
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6Z" />
+            </svg>
+          </button>
+        );
+      }),
     [locale, reducedMotion, activeSlot.index, scrollToMilestone],
   );
 
@@ -381,7 +415,8 @@ export function JourneySection() {
                 data-map-camera="true"
                 className="relative h-full w-full origin-center"
               >
-                {mapSurface}
+                {staticMapLayers}
+                {mapPins}
               </div>
               <div
                 aria-hidden="true"
@@ -416,11 +451,11 @@ export function JourneySection() {
           data-journey-mode="scrollytelling"
           className="relative h-[850vh] w-full"
         >
-          <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden">
+          <div className="sticky top-0 flex h-[100lvh] w-full items-center justify-center overflow-hidden">
             <div
               ref={stageLayerRef}
               data-map-stage-layer="true"
-              className="relative flex h-full w-full items-center justify-center will-change-[opacity,transform]"
+              className="relative flex h-full w-full items-center justify-center"
               style={{
                 opacity: 'var(--map-stage-opacity, 0)',
                 transform: 'scale(var(--map-stage-scale, 0.97))',
@@ -429,11 +464,10 @@ export function JourneySection() {
               <div
                 data-middle-earth-map="true"
                 data-map-frame="true"
-                className="relative h-full w-full overflow-hidden rounded-lg border-2 border-[#6B4E26] bg-[#E5D3AE] shadow-2xl will-change-transform"
+                className="relative h-full w-full overflow-hidden rounded-lg border-2 border-[#6B4E26] bg-[#E5D3AE] md:shadow-[inset_0_0_48px_rgba(78,52,24,0.42),0_24px_60px_rgba(0,0,0,0.55)]"
                 style={{
+                  contain: 'layout style paint',
                   transform: 'scale(var(--map-frame-scale, 0.92))',
-                  boxShadow:
-                    'inset 0 0 48px rgba(78, 52, 24, 0.42), 0 24px 60px rgba(0, 0, 0, 0.55)',
                 }}
               >
                 <div
@@ -444,14 +478,15 @@ export function JourneySection() {
                 <div
                   ref={cameraRef}
                   data-map-camera="true"
-                  className="absolute top-1/2 left-1/2 aspect-[16/9] origin-center will-change-transform"
+                  className="absolute top-1/2 left-1/2 aspect-[16/9] origin-center will-change-transform backface-hidden"
                   style={{
-                    width: 'max(100vw, calc(100svh * 16 / 9))',
+                    width: 'max(100vw, calc(100lvh * 16 / 9))',
                     transform:
-                      'translate3d(calc(-50% + var(--map-tx, 0%)), calc(-50% + var(--map-ty, 0%)), 0) scale(var(--map-scale, 1))',
+                      'translate3d(var(--map-tx, -50%), var(--map-ty, -50%), 0) scale(var(--map-scale, 1))',
                   }}
                 >
-                  {mapSurface}
+                  {staticMapLayers}
+                  {mapPins}
                 </div>
 
                 {/* Aged parchment edge vignette */}
