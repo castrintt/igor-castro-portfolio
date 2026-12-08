@@ -38,6 +38,7 @@ export function ShireRasterLayers({ reducedMotion }: ShireRasterLayersProps) {
             transform: getShireLayerTransform(layer, reducedMotion),
             transformOrigin: layer.transformOrigin,
             backfaceVisibility: 'hidden',
+            willChange: 'transform',
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- Static export requires native <img> for pre-optimized WebP parallax layers */}

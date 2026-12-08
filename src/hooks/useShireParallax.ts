@@ -45,11 +45,13 @@ export function useShireParallax(
 
     let rafId: number | null = null;
     let cachedMaxScroll = 0;
+    let lastScrollHeight = document.documentElement.scrollHeight;
 
     const measureGeometry = () => {
+      lastScrollHeight = document.documentElement.scrollHeight;
       cachedMaxScroll = Math.max(
         0,
-        document.documentElement.scrollHeight - window.innerHeight,
+        lastScrollHeight - window.innerHeight,
       );
     };
 
@@ -101,6 +103,26 @@ export function useShireParallax(
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
+        const currentScrollHeight = document.documentElement.scrollHeight;
+        const currentWidth = window.innerWidth;
+        const currentHeight = window.innerHeight;
+        const lastViewport = lastViewportRef.current;
+
+        const widthChanged =
+          !lastViewport || currentWidth !== lastViewport.width;
+        const significantHeightChange =
+          !lastViewport ||
+          Math.abs(currentHeight - lastViewport.height) >= 120;
+        const scrollHeightChanged = currentScrollHeight !== lastScrollHeight;
+
+        if (!widthChanged && !significantHeightChange && !scrollHeightChanged) {
+          return;
+        }
+
+        lastViewportRef.current = {
+          width: currentWidth,
+          height: currentHeight,
+        };
         measureGeometry();
         scheduleUpdate();
       });
