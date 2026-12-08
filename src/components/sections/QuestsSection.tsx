@@ -227,12 +227,14 @@ export function QuestsSection() {
                 <div className="bookshelf-items">
                   {filteredQuests.map((quest, index) => {
                     const isActive = activeQuest?.id === quest.id;
+                    const variant = index % 3 === 1 ? 'spine' : 'cover';
                     return (
                       <div key={quest.id} className="bookshelf-slot">
                         <QuestBook
                           quest={quest}
                           locale={locale}
                           index={index}
+                          variant={variant}
                           isActive={isActive}
                           isTouchDevice={isTouchDevice}
                           featuredBadge={dictionary.quests.featuredBadge}

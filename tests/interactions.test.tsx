@@ -751,18 +751,34 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
     }
   });
 
-  it('renders typographic book covers, panel preview image with error fallback, and updates panel on filter switch', async () => {
+  it('renders typographic book covers and spine variants, panel preview image with error fallback, and updates panel on filter switch', async () => {
     const user = userEvent.setup();
     const { container } = renderWithLocale(<QuestsSection />);
 
-    // Typographic covers: no <img> inside [data-quest-book], external badge only on externalUrl quests
+    // Typographic covers & spines: no <img> inside [data-quest-book], external badge only on externalUrl quests
     const bookElements = container.querySelectorAll('[data-quest-book]');
     expect(bookElements).toHaveLength(PROJECT_QUESTS.length);
-    for (const book of bookElements) {
+
+    const coverBooks = container.querySelectorAll('[data-book-variant="cover"]');
+    const spineBooks = container.querySelectorAll('[data-book-variant="spine"]');
+    expect(coverBooks.length).toBeGreaterThan(0);
+    expect(spineBooks.length).toBeGreaterThan(0);
+
+    for (const [idx, book] of Array.from(bookElements).entries()) {
       expect(book.querySelector('img')).toBeNull();
-      expect(
-        book.querySelector('[data-testid="quest-book-cover"]'),
-      ).toBeInTheDocument();
+      const expectedVariant = idx % 3 === 1 ? 'spine' : 'cover';
+      expect(book).toHaveAttribute('data-book-variant', expectedVariant);
+      if (expectedVariant === 'spine') {
+        expect(book).toHaveClass('bookshelf-side-book');
+        expect(
+          book.querySelector('[data-testid="quest-book-spine"]'),
+        ).toBeInTheDocument();
+      } else {
+        expect(book).toHaveClass('bookshelf-book');
+        expect(
+          book.querySelector('[data-testid="quest-book-cover"]'),
+        ).toBeInTheDocument();
+      }
     }
 
     const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl))!;
@@ -803,6 +819,36 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
     expect(screen.getByRole('article')).toHaveTextContent(
       firstMobileQuest.title.pt,
     );
+  });
+
+  it('activates description panel cleanly from both cover and spine book variants', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(<QuestsSection />);
+
+    const coverQuest = PROJECT_QUESTS[0];
+    const spineQuest = PROJECT_QUESTS[1];
+    expect(coverQuest).toBeDefined();
+    expect(spineQuest).toBeDefined();
+
+    const coverBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${coverQuest.id}"]`,
+    )!;
+    const spineBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${spineQuest.id}"]`,
+    )!;
+
+    expect(coverBook).toHaveAttribute('data-book-variant', 'cover');
+    expect(spineBook).toHaveAttribute('data-book-variant', 'spine');
+
+    await user.hover(spineBook);
+    expect(spineBook).toHaveAttribute('data-active', 'true');
+    expect(coverBook).toHaveAttribute('data-active', 'false');
+    expect(screen.getByRole('article')).toHaveTextContent(spineQuest.title.pt);
+
+    fireEvent.focus(coverBook);
+    expect(coverBook).toHaveAttribute('data-active', 'true');
+    expect(spineBook).toHaveAttribute('data-active', 'false');
+    expect(screen.getByRole('article')).toHaveTextContent(coverQuest.title.pt);
   });
 
   it('updates localized previewImage in the description panel when locale switches', async () => {
