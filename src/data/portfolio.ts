@@ -59,6 +59,16 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     ],
     weightCategory: 'architecture-security',
     featured: true,
+    externalUrl: 'https://famenetworkhub.com',
+    previewImage: '/images/quests/mbmw-hub.webp',
+    projectOverview: {
+      pt: 'Plataforma de saúde que centraliza a operação de organizações de cuidado e agentes comunitários, reunindo em um só lugar o credenciamento de profissionais, acompanhamento de pacientes, registro de atendimentos, faturamento e comunicações em conformidade com normas de privacidade médica (HIPAA).',
+      en: 'Healthcare platform that centralizes operations for care organizations and community health workers, bringing together professional onboarding, member care tracking, session records, billing and payouts, and communications under healthcare privacy compliance (HIPAA).',
+    },
+    igorRole: {
+      pt: 'Senior Full-Stack Developer na LOW/CODE Agency — arquitetura e entrega ponta a ponta, da modelagem PostgreSQL com Row-Level Security (RLS) e RPCs seguras até pipelines CI/CD, vertical slices com Vitest/Playwright e fluxos assistidos por IA com gates mecânicos.',
+      en: 'Senior Full-Stack Developer at LOW/CODE Agency — end-to-end architecture and delivery from PostgreSQL Row-Level Security (RLS) and secure RPC modeling to CI/CD pipelines, Vitest/Playwright vertical slices, and AI-assisted workflows under mechanical gates.',
+    },
   },
   {
     id: 'whitecoat',
@@ -91,6 +101,16 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     ],
     weightCategory: 'fullstack',
     featured: true,
+    externalUrl: 'https://app.whitecoatplanning.com/',
+    previewImage: '/images/quests/whitecoat.webp',
+    projectOverview: {
+      pt: 'Plataforma financeira composta por dois aplicativos integrados — planejamento financeiro e gestão de empréstimos estudantis — que ajudam profissionais a organizar metas, cobranças, agendamentos e relatórios em uma única experiência.',
+      en: 'Financial platform made up of two integrated applications — financial planning and student loan management — helping professionals organize goals, billing, scheduling, and reports in a single experience.',
+    },
+    igorRole: {
+      pt: 'Senior Full-Stack Developer na LOW/CODE Agency — construção dos dois apps no monorepo Turborepo com lógica de domínio e backend compartilhada em TypeScript, entregas em vertical slices com Vitest/Playwright e revisões de segurança/RLS.',
+      en: 'Senior Full-Stack Developer at LOW/CODE Agency — engineered both apps in a Turborepo monorepo sharing TypeScript domain and backend logic, standardized vertical-slice delivery with Vitest/Playwright, and conducted security/RLS reviews.',
+    },
   },
   {
     id: 'skadi-agtech',
@@ -115,6 +135,18 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     stack: ['React', 'React Native', 'Node.js', 'Kotlin', 'TypeScript'],
     weightCategory: 'mobile-agtech',
     featured: true,
+    previewImage: {
+      pt: '/images/quests/gandalf-internal-pt.webp',
+      en: '/images/quests/gandalf-internal-en.webp',
+    },
+    projectOverview: {
+      pt: 'Soluções digitais web e para celular voltadas ao agronegócio, criadas para apoiar cooperativas agrícolas e produtores rurais na gestão diária de suas operações em campo, gerando um ganho de 45% em eficiência operacional.',
+      en: 'Web and mobile digital solutions for agribusiness, built to help agricultural cooperatives and rural producers manage daily field operations reliably, delivering a 45% gain in operational efficiency.',
+    },
+    igorRole: {
+      pt: 'Engenheiro de Software na Skadi Tech — desenvolvimento das soluções Web e Mobile com React, React Native, Node.js e Kotlin e projeto de arquiteturas limpas e desacopladas para gestão de cooperativas e propriedades rurais.',
+      en: 'Software Engineer at Skadi Tech — built Web and Mobile solutions with React, React Native, Node.js, and Kotlin, designing clean, decoupled architectures for cooperative and rural property management.',
+    },
   },
   {
     id: 'enaex-traceability',
@@ -136,6 +168,16 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     stack: ['TypeScript', 'C#', '.NET', 'PostgreSQL', 'Clean Architecture'],
     weightCategory: 'architecture-security',
     featured: false,
+    externalUrl: 'https://brightt.enaex.com/login',
+    previewImage: '/images/quests/enaex-traceability.webp',
+    projectOverview: {
+      pt: 'Sistema industrial de alta criticidade (Bright Trace) utilizado para rastrear explosivos da Enaex (antiga Britanite), garantindo controle rigoroso, segurança e conformidade em operações de grande escala em todo o Brasil.',
+      en: 'Mission-critical industrial system (Bright Trace) used to trace explosives for Enaex (formerly Britanite), ensuring strict control, safety, and compliance across large-scale operations throughout Brazil.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — arquitetura, desenvolvimento e manutenção contínua do software crítico de rastreabilidade, garantindo confiabilidade operacional com testes automatizados.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — architected, developed, and maintained the critical traceability software, ensuring operational reliability with automated test suites.',
+    },
   },
   {
     id: 'schattdecor-legacy',
@@ -160,6 +202,16 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     stack: ['Vue.js', 'C#', '.NET', 'TypeScript', 'SQL Server'],
     weightCategory: 'fullstack',
     featured: false,
+    externalUrl: 'https://www.schattdecor.com/pt/',
+    previewImage: '/images/quests/schattdecor-legacy.webp',
+    projectOverview: {
+      pt: 'Programa de modernização dos sistemas internos da Schattdecor para substituir ferramentas antigas, tornando a operação diária mais rápida, estável e fácil de manter, com um ganho de 30% em desempenho.',
+      en: 'Modernization program for Schattdecor’s internal corporate systems to replace aging tools, making daily operations faster, more reliable, and easier to maintain, with a 30% boost in system performance.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — modernização de componentes legados utilizando Vue.js e C#/.NET, alcançando 30% de ganho de performance nos sistemas.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — modernized legacy enterprise components using Vue.js and C#/.NET, achieving a 30% improvement in system performance.',
+    },
   },
   {
     id: 'boticario-ux',
@@ -181,12 +233,22 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     stack: ['React', 'TypeScript', 'Jest', 'Jasmine', 'Cypress'],
     weightCategory: 'testing-qa',
     featured: false,
+    externalUrl: 'https://voluncheers.grupoboticario.com.br/Login',
+    previewImage: '/images/quests/boticario-ux.webp',
+    projectOverview: {
+      pt: 'Plataforma de cocriação e testes de produtos do Grupo Boticário (Voluncheers) que conecta equipes internas e consumidores avaliadores, simplificando o envio de feedbacks e a validação de novos lançamentos.',
+      en: 'Product-testing and co-creation platform for Grupo Boticário (Voluncheers) that connects internal teams and consumer testers, streamlining feedback collection and validation for new product launches.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — renovação de interfaces e fluxos de usabilidade em React e TypeScript, respaldada por suítes automatizadas em Jest, Jasmine e Cypress.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — redesigned UI/UX and usability flows in React and TypeScript, backed by automated Jest, Jasmine, and Cypress test suites.',
+    },
   },
   {
-    id: 'extractify-cvale',
+    id: 'extractify',
     title: {
-      pt: 'Extractify & C.Vale — Gestão Documental e Validação',
-      en: 'Extractify & C.Vale — Document Management & Validation Flows',
+      pt: 'Extractify — Gestão Documental Corporativa',
+      en: 'Extractify — Enterprise Document Management',
     },
     company: 'X-Bits Software and Services',
     period: {
@@ -195,19 +257,64 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     },
     domain: 'Enterprise',
     summary: {
-      pt: 'Soluções de gestão documental para a Extractify (operações de cooperativas odontológicas em larga escala) e fluxos de cadastro/solicitação com validação interna e externa para a C.Vale, com pirâmide completa de testes.',
-      en: 'Delivered enterprise document management for Extractify (large-scale dental cooperative operations) and registration/validation workflows for C.Vale, enforced by full-pyramid automated testing.',
+      pt: 'Soluções de gestão documental para operações de cooperativas odontológicas em larga escala, garantindo organização, rastreabilidade e confiabilidade com pirâmide completa de testes.',
+      en: 'Enterprise document management solutions for large-scale dental cooperative operations, ensuring organization, traceability, and reliability backed by full-pyramid automated testing.',
     },
     impactMetric: null,
     stack: ['TypeScript', 'React', 'Node.js', 'Jest', 'Cypress'],
     weightCategory: 'testing-qa',
     featured: false,
+    previewImage: {
+      pt: '/images/quests/gandalf-internal-pt.webp',
+      en: '/images/quests/gandalf-internal-en.webp',
+    },
+    projectOverview: {
+      pt: 'Plataforma corporativa criada para organizar, armazenar e processar grandes volumes de documentos na Extractify, atendendo às rotinas diárias de cooperativas odontológicas em larga escala com agilidade e segurança.',
+      en: 'Enterprise platform built to organize, store, and process high-volume documents at Extractify, supporting the daily operations of large-scale dental cooperatives with speed and reliability.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — entrega das soluções de gestão documental para operações de cooperativas odontológicas em larga escala, aplicando a pirâmide completa de testes (unitários, integração, UI e E2E) com Jest, Jasmine e Cypress.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — delivered document management solutions for large-scale dental cooperative operations, applying the full testing pyramid (unit, integration, UI, and E2E) with Jest, Jasmine, and Cypress.',
+    },
+  },
+  {
+    id: 'cvale-validation',
+    title: {
+      pt: 'C.Vale — Fluxos de Cadastro e Validação',
+      en: 'C.Vale — Registration & Validation Workflows',
+    },
+    company: 'X-Bits Software and Services',
+    period: {
+      pt: 'Fev 2024 – Set 2026',
+      en: 'Feb 2024 – Sep 2026',
+    },
+    domain: 'Enterprise',
+    summary: {
+      pt: 'Fluxos de cadastro e solicitação com validação interna e externa para a C.Vale, assegurando consistência das regras de negócio e confiabilidade com suítes de testes automatizados.',
+      en: 'Registration and request workflows with internal and external validation for C.Vale, ensuring business-rule consistency and reliability through automated test suites.',
+    },
+    impactMetric: null,
+    stack: ['TypeScript', 'React', 'Node.js', 'Jest', 'Cypress'],
+    weightCategory: 'testing-qa',
+    featured: false,
+    previewImage: {
+      pt: '/images/quests/gandalf-internal-pt.webp',
+      en: '/images/quests/gandalf-internal-en.webp',
+    },
+    projectOverview: {
+      pt: 'Sistema corporativo desenvolvido para estruturar e simplificar os fluxos de cadastro e abertura de solicitações na C.Vale, garantindo que cada etapa passe por validações internas e externas antes da aprovação final.',
+      en: 'Enterprise system designed to structure and streamline registration and request workflows at C.Vale, ensuring every submission goes through internal and external checks before final approval.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento dos fluxos de cadastro e solicitação com validação interna e externa para a C.Vale, com cobertura da pirâmide completa de testes (unitários, integração, UI e E2E) em Jest, Jasmine e Cypress.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — developed registration and request workflows with internal and external validation for C.Vale, backed by full-pyramid testing (unit, integration, UI, and E2E) using Jest, Jasmine, and Cypress.',
+    },
   },
   {
     id: 'portugal-restaurant',
     title: {
-      pt: 'Portugal — Plataforma de Restaurantes & Partilha de Bens',
-      en: 'Portugal — Full Restaurant Platform & Asset-Division System',
+      pt: 'Plataforma Completa de Restaurantes em Portugal',
+      en: 'Portugal — Full Restaurant Platform',
     },
     company: 'X-Bits Software and Services',
     period: {
@@ -216,37 +323,117 @@ export const PROJECT_QUESTS: ProjectQuest[] = [
     },
     domain: 'Retail',
     summary: {
-      pt: 'Atuação em sistema de partilha de bens e na arquitetura de plataforma completa para restaurantes em Portugal: jornada do cliente, pagamentos, divisão de conta, fila de pedidos e controle de tempo de entrega.',
-      en: 'Engineered an asset-division system and a full restaurant platform in Portugal covering customer journey, payments, bill splitting, order queues, and delivery-time tracking.',
+      pt: 'Arquitetura de plataforma completa para restaurantes em Portugal cobrindo jornada do cliente, pagamentos, divisão de conta, fila de pedidos e controle de tempo de entrega.',
+      en: 'Engineered a full restaurant platform in Portugal covering customer journey, payments, bill splitting, order queues, and delivery-time tracking.',
     },
     impactMetric: null,
     stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'REST API'],
     weightCategory: 'fullstack',
     featured: false,
+    previewImage: {
+      pt: '/images/quests/gandalf-internal-pt.webp',
+      en: '/images/quests/gandalf-internal-en.webp',
+    },
+    projectOverview: {
+      pt: 'Plataforma completa para restaurantes em Portugal que acompanha toda a jornada do cliente: pedidos, fila da cozinha, controle do tempo de entrega, pagamentos e divisão de conta.',
+      en: 'End-to-end restaurant platform in Portugal that supports the entire customer journey, including ordering, kitchen queues, delivery-time tracking, payments, and bill splitting.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento da arquitetura full-stack da plataforma de restaurantes em TypeScript, React, Node.js e PostgreSQL.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — engineered the full-stack restaurant platform architecture in TypeScript, React, Node.js, and PostgreSQL.',
+    },
   },
   {
-    id: 'freelance-rest-api',
+    id: 'partilha-online',
     title: {
-      pt: 'Camada de Integração REST de Alta Escala',
-      en: 'High-Scale REST API Integration Layer',
+      pt: 'Partilha Online — Plataforma de Divisão Patrimonial',
+      en: 'Partilha Online — Asset Division SaaS Platform',
     },
-    company: 'Autônomo / Freelance',
+    company: 'X-Bits Software and Services',
     period: {
-      pt: 'Ago 2020 – Jun 2022',
-      en: 'Aug 2020 – Jun 2022',
+      pt: 'Fev 2024 – Set 2026',
+      en: 'Feb 2024 – Sep 2026',
     },
     domain: 'Enterprise',
     summary: {
-      pt: 'Arquitetura de camada de integração com APIs REST utilizando autenticação OAuth2 e tratamento resiliente de erros para mais de 5 integrações de terceiros, além de aplicações Web modulares com testes E2E.',
-      en: 'Architected a REST API integration layer with OAuth2 authentication and resilient error handling across 5+ third-party integrations, alongside modular Web apps covered by E2E tests.',
+      pt: 'Sistema SaaS comercializado para advogados e escritórios que automatiza cálculos complexos de partilha de bens, inventários e divórcios, gerando pareceres e documentos padronizados.',
+      en: 'Commercial SaaS platform for lawyers and legal practices that automates complex asset-division calculations, probate inventories, and divorces, generating standardized reports and documents.',
     },
-    impactMetric: {
-      pt: '1M+ req/mês · <200ms p95',
-      en: '1M+ req/mo · <200ms p95',
-    },
-    stack: ['TypeScript', 'Node.js', 'OAuth2', 'REST API', 'Cypress'],
-    weightCategory: 'architecture-security',
+    impactMetric: null,
+    stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'REST API'],
+    weightCategory: 'fullstack',
     featured: false,
+    externalUrl: 'https://www.partilhaonline.com/',
+    previewImage: '/images/quests/partilha-online.webp',
+    projectOverview: {
+      pt: 'Plataforma digital por assinatura para profissionais do Direito que simplifica processos de inventário, divórcio e divisão de bens. Em vez de fazer contas manuais sujeitas a erros, o sistema organiza herdeiros, patrimônios e dívidas, automatiza os cálculos da partilha e gera pareceres e documentos prontos.',
+      en: 'Subscription-based legal software that simplifies probate inventories, divorces, and asset division. Instead of error-prone manual spreadsheets, it organizes heirs, assets, and debts, automates division calculations, and generates standardized legal opinions and documents.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento full-stack do sistema voltado à partilha de bens em TypeScript, React, Node.js e PostgreSQL.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — full-stack development of the asset-division system in TypeScript, React, Node.js, and PostgreSQL.',
+    },
+  },
+  {
+    id: 'meuponto-xbits',
+    title: {
+      pt: 'MeuPonto — Controle de Ponto',
+      en: 'MeuPonto — Time & Attendance Tracking',
+    },
+    company: 'X-Bits Software and Services',
+    period: {
+      pt: 'Fev 2024 – Set 2026',
+      en: 'Feb 2024 – Sep 2026',
+    },
+    domain: 'Enterprise',
+    summary: {
+      pt: 'Aplicação web corporativa (Meu Ponto Online) para registro de ponto, acompanhamento de jornada e gestão de atividades diárias de colaboradores com foco em usabilidade e confiabilidade.',
+      en: 'Corporate web application (Meu Ponto Online) for time tracking, work-schedule monitoring, and daily employee activity management focused on usability and reliability.',
+    },
+    impactMetric: null,
+    stack: ['TypeScript', 'React', 'Node.js', 'REST API'],
+    weightCategory: 'fullstack',
+    featured: false,
+    externalUrl: 'https://meupontonewapp.xbits.com.br/',
+    previewImage: '/images/quests/meuponto-xbits.webp',
+    projectOverview: {
+      pt: 'Sistema corporativo de controle de ponto e jornada de trabalho que permite aos colaboradores registrar entradas e saídas, acompanhar horários e monitorar suas atividades diárias de forma simples e centralizada.',
+      en: 'Corporate time-tracking and work-schedule system that enables employees to clock in and out, track working hours, and monitor daily activities in a simple, centralized interface.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento e evolução de interfaces web responsivas, integração com APIs de jornada e garantia de qualidade e consistência visual nas entregas.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — developed and evolved responsive web interfaces, integrated attendance APIs, and ensured visual consistency and delivery quality.',
+    },
+  },
+  {
+    id: 'voluncheers-app',
+    title: {
+      pt: 'Voluncheers App',
+      en: 'Voluncheers App',
+    },
+    company: 'X-Bits Software and Services',
+    period: {
+      pt: 'Fev 2024 – Set 2026',
+      en: 'Feb 2024 – Sep 2026',
+    },
+    domain: 'Retail',
+    summary: {
+      pt: 'Aplicativo móvel do Grupo Boticário voltado a voluntários e painelistas de testes e pesquisas de produtos, reunindo cadastro, avisos, convites e agenda de participações.',
+      en: 'Grupo Boticário mobile application for volunteers and panelists participating in product tests and research, centralizing profile management, notices, invitations, and participation schedules.',
+    },
+    impactMetric: null,
+    stack: ['TypeScript', 'React Native', 'REST API', 'Jest'],
+    weightCategory: 'testing-qa',
+    featured: false,
+    previewImage: '/images/quests/voluncheers-app.webp',
+    projectOverview: {
+      pt: 'Aplicativo móvel de voluntariado corporativo e painel de participantes do Grupo Boticário que facilita o cadastro, a atualização de perfil, o recebimento de convites e avisos e o acompanhamento da agenda de testes e pesquisas de novos produtos.',
+      en: 'Mobile application for Grupo Boticário corporate volunteers and product-testing panelists that simplifies registration, profile updates, receiving invitations and notices, and tracking schedules for new product tests and research.',
+    },
+    igorRole: {
+      pt: 'Web / Mobile Software Developer Pleno na X-Bits — desenvolvimento e aprimoramento de fluxos móveis e experiência de uso para o Grupo Boticário, conectando voluntários e painelistas aos ciclos de testes com qualidade e confiabilidade.',
+      en: 'Mid-Level Web / Mobile Software Developer at X-Bits — built and refined mobile workflows and user experience for Grupo Boticário, connecting volunteers and panelists to product-testing cycles with high reliability.',
+    },
   },
 ];
 

@@ -1,10 +1,11 @@
 'use client';
 
-import { ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { QuestDetailModal } from '@/components/sections/QuestDetailModal';
 import { useLocale } from '@/context/LocaleContext';
 import { PROJECT_QUESTS } from '@/data/portfolio';
-import type { WeightCategory } from '@/types/portfolio';
+import type { ProjectQuest, WeightCategory } from '@/types/portfolio';
 
 type QuestFilter = 'all' | WeightCategory;
 
@@ -32,6 +33,7 @@ function getBentoSpanClass(index: number, total: number): string {
 export function QuestsSection() {
   const { locale, dictionary } = useLocale();
   const [activeFilter, setActiveFilter] = useState<QuestFilter>('all');
+  const [selectedQuest, setSelectedQuest] = useState<ProjectQuest | null>(null);
 
   const filteredQuests =
     activeFilter === 'all'
@@ -104,7 +106,7 @@ export function QuestsSection() {
           {filteredQuests.map((quest, index) => (
             <article
               key={quest.id}
-              className={`quest-card group relative flex flex-col justify-between overflow-hidden rounded-md border border-outline-variant bg-surface-container-low/80 p-6 backdrop-blur-md hover:border-primary sm:p-8 ${getBentoSpanClass(
+              className={`quest-card group relative flex flex-col justify-between overflow-hidden rounded-md border border-outline-variant bg-surface-container-low/95 p-6 hover:border-primary md:bg-surface-container-low/80 md:backdrop-blur-md sm:p-8 ${getBentoSpanClass(
                 index,
                 filteredQuests.length,
               )}`}
@@ -185,11 +187,28 @@ export function QuestsSection() {
                     {dictionary.quests.impactLabel}: {quest.impactMetric[locale]}
                   </span>
                 ) : null}
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedQuest(quest)}
+                  aria-label={`${quest.title[locale]} — ${dictionary.quests.viewDetails}`}
+                  className="ml-auto inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary transition-colors duration-200 after:absolute after:inset-0 after:content-[''] group-hover:text-gold-glow"
+                >
+                  <span>{dictionary.quests.viewDetails}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </footer>
             </article>
           ))}
         </div>
       )}
+
+      <QuestDetailModal
+        quest={selectedQuest}
+        locale={locale}
+        labels={dictionary.quests}
+        onClose={() => setSelectedQuest(null)}
+      />
     </section>
   );
 }
