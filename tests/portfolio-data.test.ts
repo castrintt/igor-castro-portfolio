@@ -113,6 +113,29 @@ describe('Portfolio data integrity', () => {
       expect(quest.period.en.trim().length).toBeGreaterThan(0);
       expect(quest.summary.pt.trim().length).toBeGreaterThan(0);
       expect(quest.summary.en.trim().length).toBeGreaterThan(0);
+      expect(quest.projectOverview.pt.trim().length).toBeGreaterThan(0);
+      expect(quest.projectOverview.en.trim().length).toBeGreaterThan(0);
+      expect(quest.igorRole.pt.trim().length).toBeGreaterThan(0);
+      expect(quest.igorRole.en.trim().length).toBeGreaterThan(0);
+      if (quest.externalUrl !== undefined) {
+        expect(quest.externalUrl).toMatch(/^https:\/\/.+/);
+        expect(new URL(quest.externalUrl).protocol).toBe('https:');
+      }
+      if (quest.previewImage !== undefined) {
+        const previewPaths =
+          typeof quest.previewImage === 'string'
+            ? [quest.previewImage]
+            : [quest.previewImage.pt, quest.previewImage.en];
+        for (const previewPath of previewPaths) {
+          expect(previewPath.trim().length).toBeGreaterThan(0);
+          const previewFile = resolve(
+            process.cwd(),
+            'public',
+            previewPath.replace(/^\//, ''),
+          );
+          expect(existsSync(previewFile)).toBe(true);
+        }
+      }
       if (quest.impactMetric) {
         expect(quest.impactMetric.pt.trim().length).toBeGreaterThan(0);
         expect(quest.impactMetric.en.trim().length).toBeGreaterThan(0);

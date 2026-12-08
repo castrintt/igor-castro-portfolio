@@ -2,6 +2,7 @@
 
 import { Check, Copy, ExternalLink, FileDown } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { MoriaDoorsPortal } from '@/components/sections/MoriaDoorsPortal';
 import { useLocale } from '@/context/LocaleContext';
 import { PROFILE_IDENTITY } from '@/data/portfolio';
 
@@ -10,6 +11,7 @@ export function RiddleFooter() {
   const [riddleInput, setRiddleInput] = useState('');
   const [riddleFeedback, setRiddleFeedback] = useState('');
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isPortalOpen, setIsPortalOpen] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState('');
   const [hasCopied, setHasCopied] = useState(false);
 
@@ -19,6 +21,7 @@ export function RiddleFooter() {
 
     if (normalized === 'mellon') {
       setIsUnlocked(true);
+      setIsPortalOpen(true);
       setRiddleFeedback(dictionary.riddle.successMessage);
       return;
     }
@@ -50,7 +53,7 @@ export function RiddleFooter() {
   return (
     <footer
       id="riddle"
-      className="border-t border-outline-variant/70 bg-surface-container-low/90 backdrop-blur-md"
+      className="border-t border-outline-variant/70 bg-surface-container-low md:bg-surface-container-low/90 md:backdrop-blur-md"
     >
       <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8 lg:py-16">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
@@ -188,6 +191,13 @@ export function RiddleFooter() {
           </div>
         </div>
       </div>
+
+      <MoriaDoorsPortal
+        isOpen={isPortalOpen}
+        labels={dictionary.riddle}
+        recipientEmail={PROFILE_IDENTITY.email}
+        onClose={() => setIsPortalOpen(false)}
+      />
     </footer>
   );
 }

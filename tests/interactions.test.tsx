@@ -7,7 +7,9 @@ import { HeaderNav } from '@/components/layout/HeaderNav';
 import { ArsenalSection } from '@/components/sections/ArsenalSection';
 import { JourneySection } from '@/components/sections/JourneySection';
 import { QuestsSection } from '@/components/sections/QuestsSection';
+import { QuestEmbedPreview } from '@/components/sections/QuestEmbedPreview';
 import { RiddleFooter } from '@/components/sections/RiddleFooter';
+import { isSafeHttpsUrl } from '@/lib/url';
 import { LocaleProvider } from '@/context/LocaleContext';
 import { I18N } from '@/data/i18n';
 import {
@@ -618,6 +620,287 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
         expect(realmHeader).toHaveTextContent(milestone.realm.name.pt);
         expect(realmHeader).toHaveTextContent(milestone.realm.coordinates);
       }
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+});
+
+describe('QuestDetailModal, QuestEmbedPreview & URL safety', () => {
+  afterEach(() => {
+    cleanup();
+    document.body.style.overflow = '';
+    vi.restoreAllMocks();
+  });
+
+  it('validates HTTPS URLs strictly in isSafeHttpsUrl', () => {
+    expect(isSafeHttpsUrl('https://app.whitecoatplanning.com/')).toBe(true);
+    expect(isSafeHttpsUrl('https://famenetworkhub.com/l')).toBe(true);
+    expect(isSafeHttpsUrl('http://example.com')).toBe(false);
+    expect(isSafeHttpsUrl('javascript:alert(1)')).toBe(false);
+    expect(isSafeHttpsUrl('data:text/html,<script>alert(1)</script>')).toBe(
+      false,
+    );
+    expect(isSafeHttpsUrl('not-a-valid-url')).toBe(false);
+    expect(isSafeHttpsUrl('')).toBe(false);
+    expect(isSafeHttpsUrl(undefined)).toBe(false);
+  });
+
+  it('opens QuestDetailModal, traps focus, locks body scroll, and closes via button, Escape, and backdrop with focus restoration', async () => {
+    const user = userEvent.setup();
+    renderWithLocale(<QuestsSection />);
+
+    const targetQuest = PROJECT_QUESTS[0];
+    const triggerButton = screen.getByRole('button', {
+      name: `${targetQuest.title.pt} — ${I18N.pt.quests.viewDetails}`,
+    });
+
+    // Open modal
+    await user.click(triggerButton);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const labelledBy = dialog.getAttribute('aria-labelledby');
+    expect(labelledBy).toBeTruthy();
+    expect(document.getElementById(labelledBy!)).toHaveTextContent(
+      targetQuest.title.pt,
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+
+    const closeButton = within(dialog).getByRole('button', {
+      name: I18N.pt.quests.closeModal,
+    });
+    expect(closeButton).toHaveFocus();
+
+    // Verify modal content sections
+    expect(dialog).toHaveTextContent(I18N.pt.quests.overviewHeading);
+    expect(dialog).toHaveTextContent(targetQuest.projectOverview.pt);
+    expect(dialog).toHaveTextContent(I18N.pt.quests.roleHeading);
+    expect(dialog).toHaveTextContent(targetQuest.igorRole.pt);
+    expect(dialog).toHaveTextContent(I18N.pt.quests.stackHeading);
+
+    // Focus trap: Shift+Tab from first focusable wraps to last focusable (visit site link)
+    const visitLink = within(dialog).getByRole('link', {
+      name: new RegExp(I18N.pt.quests.visitSite, 'i'),
+    });
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(visitLink).toHaveFocus();
+
+    // Tab from last focusable wraps back to close button
+    await user.keyboard('{Tab}');
+    expect(closeButton).toHaveFocus();
+
+    // Close via close button -> restores focus and body overflow
+    await user.click(closeButton);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+    expect(triggerButton).toHaveFocus();
+
+    // Re-open and close via Escape
+    await user.click(triggerButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(triggerButton).toHaveFocus();
+
+    // Re-open, click inside dialog (should stay open), then click backdrop (should close)
+    await user.click(triggerButton);
+    const reopenedDialog = screen.getByRole('dialog');
+    await user.click(reopenedDialog);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    const backdrop = screen.getByTestId('quest-modal-backdrop');
+    fireEvent.click(backdrop);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(triggerButton).toHaveFocus();
+  });
+
+  it('renders native lazy image with error fallback and only renders safe HTTPS external links', () => {
+    const { rerender } = render(
+      <QuestEmbedPreview
+        title="Whitecoat App"
+        domain="FinTech"
+        company="LOW/CODE Agency"
+        previewImage="/images/quests/whitecoat.webp"
+        externalUrl="https://app.whitecoatplanning.com/"
+        unavailableLabel={I18N.pt.quests.previewUnavailable}
+        visitSiteLabel={I18N.pt.quests.visitSite}
+      />,
+    );
+
+    const img = screen.getByRole('img', { name: 'Whitecoat App' });
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('decoding', 'async');
+    expect(img).toHaveClass('aspect-video', 'object-cover', 'object-top');
+
+    const link = screen.getByRole('link', {
+      name: new RegExp(I18N.pt.quests.visitSite, 'i'),
+    });
+    expect(link).toHaveAttribute('href', 'https://app.whitecoatplanning.com/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByText('app.whitecoatplanning.com')).toBeInTheDocument();
+
+    // Trigger image load error -> deterministic cartographic fallback
+    fireEvent.error(img);
+    const fallback = screen.getByTestId('quest-preview-fallback');
+    expect(fallback).toHaveTextContent(I18N.pt.quests.previewUnavailable);
+    expect(fallback).toHaveTextContent('LOW/CODE Agency');
+    expect(fallback).toHaveTextContent('FinTech');
+    expect(fallback).toHaveTextContent('Whitecoat App');
+
+    // Unsafe externalUrl & missing previewImage
+    rerender(
+      <QuestEmbedPreview
+        title="Unsafe Quest"
+        domain="HealthTech"
+        company="Acme"
+        externalUrl="javascript:alert(1)"
+        unavailableLabel={I18N.pt.quests.previewUnavailable}
+        visitSiteLabel={I18N.pt.quests.visitSite}
+      />,
+    );
+
+    expect(screen.getByTestId('quest-preview-fallback')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+});
+
+describe('MoriaDoorsPortal contact dialog', () => {
+  afterEach(() => {
+    cleanup();
+    document.body.style.overflow = '';
+    vi.restoreAllMocks();
+  });
+
+  it('opens MoriaDoorsPortal on mellon, validates and submits contact mailto, and closes via Escape, button, and backdrop', async () => {
+    const user = userEvent.setup();
+    renderWithLocale(<RiddleFooter />);
+
+    const riddleInput = screen.getByLabelText(I18N.pt.riddle.promptLabel);
+    const speakButton = screen.getByRole('button', {
+      name: I18N.pt.riddle.submitLabel,
+    });
+
+    await user.type(riddleInput, 'mellon');
+    await user.click(speakButton);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const labelledBy = dialog.getAttribute('aria-labelledby');
+    expect(labelledBy).toBeTruthy();
+    expect(document.getElementById(labelledBy!)).toHaveTextContent(
+      I18N.pt.riddle.portalTitle,
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+
+    expect(screen.getByTestId('moria-door-left')).toBeInTheDocument();
+    expect(screen.getByTestId('moria-door-right')).toBeInTheDocument();
+
+    const closeButton = within(dialog).getByRole('button', {
+      name: I18N.pt.riddle.portalCloseLabel,
+    });
+    expect(closeButton).toHaveFocus();
+
+    // Submit empty form -> shows validation alert
+    const sendButton = within(dialog).getByRole('button', {
+      name: I18N.pt.riddle.contactSubmitLabel,
+    });
+    await user.click(sendButton);
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      I18N.pt.riddle.contactErrorMessage,
+    );
+
+    // Fill form and submit -> constructs mailto and displays confirmation
+    await user.type(
+      within(dialog).getByLabelText(I18N.pt.riddle.contactNameLabel),
+      'Frodo Baggins',
+    );
+    await user.type(
+      within(dialog).getByLabelText(I18N.pt.riddle.contactEmailLabel),
+      'frodo@shire.me',
+    );
+    await user.type(
+      within(dialog).getByLabelText(I18N.pt.riddle.contactMessageLabel),
+      'Need help with a quest.',
+    );
+    await user.click(sendButton);
+
+    const confirmation = within(dialog).getByRole('status');
+    expect(confirmation).toHaveTextContent(
+      I18N.pt.riddle.contactSuccessMessage,
+    );
+    const mailtoLink = within(confirmation).getByRole('link', {
+      name: PROFILE_IDENTITY.email,
+    });
+    const href = mailtoLink.getAttribute('href') ?? '';
+    expect(href).toContain(`mailto:${PROFILE_IDENTITY.email}?subject=`);
+    expect(href).toContain(encodeURIComponent('Frodo Baggins'));
+    expect(href).toContain(encodeURIComponent('Need help with a quest.'));
+
+    // Focus trap: Tab from submit button wraps to close button
+    sendButton.focus();
+    await user.keyboard('{Tab}');
+    expect(closeButton).toHaveFocus();
+
+    // Close via Escape
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+
+    // Re-open and close via close button
+    await user.click(speakButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.riddle.portalCloseLabel }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Re-open and close via backdrop click
+    await user.click(speakButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('moria-doors-backdrop'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens Moria door leaves immediately without sliding when prefers-reduced-motion is active', async () => {
+    const user = userEvent.setup();
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      renderWithLocale(<RiddleFooter />);
+      await user.type(
+        screen.getByLabelText(I18N.pt.riddle.promptLabel),
+        'mellon',
+      );
+      await user.click(
+        screen.getByRole('button', { name: I18N.pt.riddle.submitLabel }),
+      );
+
+      const leftDoor = screen.getByTestId('moria-door-left');
+      const rightDoor = screen.getByTestId('moria-door-right');
+      expect(leftDoor).toHaveAttribute('data-reduced-motion', 'true');
+      expect(rightDoor).toHaveAttribute('data-reduced-motion', 'true');
+      expect(leftDoor).toHaveStyle({ transform: 'translateX(-100%)' });
+      expect(rightDoor).toHaveStyle({ transform: 'translateX(100%)' });
     } finally {
       Object.defineProperty(window, 'matchMedia', {
         configurable: true,

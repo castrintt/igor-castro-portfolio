@@ -6,7 +6,7 @@ import './globals.css';
 
 const cinzel = Cinzel({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['500', '600', '700'],
   variable: '--font-cinzel',
   display: 'swap',
 });
