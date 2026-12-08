@@ -52,6 +52,8 @@ export interface UIMessages {
     emptyState: string;
     visitSite: string;
     previewUnavailable: string;
+    scrollPrevLabel: string;
+    scrollNextLabel: string;
     overviewHeading: string;
     roleHeading: string;
     stackHeading: string;
@@ -165,6 +167,8 @@ export const I18N: Record<Locale, UIMessages> = {
       emptyState: 'Nenhum projeto encontrado para esta categoria.',
       visitSite: 'Visitar site',
       previewUnavailable: 'Prévia visual indisponível — exibindo resumo técnico',
+      scrollPrevLabel: 'Rolar estante para a esquerda',
+      scrollNextLabel: 'Rolar estante para a direita',
       overviewHeading: 'Sobre o projeto',
       roleHeading: 'Minha atuação',
       stackHeading: 'Stack utilizada',
@@ -291,6 +295,8 @@ export const I18N: Record<Locale, UIMessages> = {
       emptyState: 'No projects found for this category.',
       visitSite: 'Visit site',
       previewUnavailable: 'Visual preview unavailable — showing technical summary',
+      scrollPrevLabel: 'Scroll bookshelf left',
+      scrollNextLabel: 'Scroll bookshelf right',
       overviewHeading: 'Project overview',
       roleHeading: 'My role',
       stackHeading: 'Tech stack',

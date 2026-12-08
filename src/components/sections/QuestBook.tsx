@@ -1,49 +1,112 @@
 'use client';
 
-import { BookOpen, ExternalLink } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { MouseEvent } from 'react';
-import { useState } from 'react';
 import { isSafeHttpsUrl } from '@/lib/url';
 import type { Locale, ProjectQuest } from '@/types/portfolio';
 
 export interface QuestBookProps {
   quest: ProjectQuest;
   locale: Locale;
+  index?: number;
   isActive: boolean;
   isTouchDevice: boolean;
   featuredBadge: string;
   onActivate: (questId: string) => void;
 }
 
-function resolvePreviewImage(
-  previewImage: ProjectQuest['previewImage'],
-  locale: Locale,
-): string | undefined {
-  if (!previewImage) {
-    return undefined;
+interface BookCoverPalette {
+  id: string;
+  surfaceClass: string;
+  accentClass: string;
+  ruleClass: string;
+  metaClass: string;
+}
+
+const COVER_PALETTES: readonly BookCoverPalette[] = [
+  {
+    id: 'crimson-leather',
+    surfaceClass:
+      'bg-gradient-to-br from-[#3a1218] via-[#280b10] to-[#150508] border-[#6b2a33]/80',
+    accentClass: 'text-[#f2d08a]',
+    ruleClass: 'bg-[#d4af37]/45',
+    metaClass: 'text-[#e3cbb8]',
+  },
+  {
+    id: 'deep-forest',
+    surfaceClass:
+      'bg-gradient-to-br from-[#10261c] via-[#0b1b14] to-[#06100b] border-[#2c5c43]/75',
+    accentClass: 'text-[#e9c349]',
+    ruleClass: 'bg-[#94b89f]/45',
+    metaClass: 'text-[#cde0d3]',
+  },
+  {
+    id: 'midnight-navy',
+    surfaceClass:
+      'bg-gradient-to-br from-[#111b2e] via-[#0c1322] to-[#070b14] border-[#2f456e]/80',
+    accentClass: 'text-[#ebd07a]',
+    ruleClass: 'bg-[#89a4d4]/45',
+    metaClass: 'text-[#ccd8ec]',
+  },
+  {
+    id: 'antique-bronze',
+    surfaceClass:
+      'bg-gradient-to-br from-[#2b2011] via-[#1d150b] to-[#110c06] border-[#6e5229]/80',
+    accentClass: 'text-[#f0ca65]',
+    ruleClass: 'bg-[#d4af37]/50',
+    metaClass: 'text-[#dfd0b8]',
+  },
+  {
+    id: 'obsidian-gold',
+    surfaceClass:
+      'bg-gradient-to-br from-[#1a1820] via-[#121117] to-[#09090d] border-[#594717]/85',
+    accentClass: 'text-[#e9c349]',
+    ruleClass: 'bg-[#d4af37]/55',
+    metaClass: 'text-[#d8d0be]',
+  },
+  {
+    id: 'slate-parchment',
+    surfaceClass:
+      'bg-gradient-to-br from-[#21262c] via-[#171a1f] to-[#0d0f12] border-[#59636e]/75',
+    accentClass: 'text-[#eae0c8]',
+    ruleClass: 'bg-[#c89b3c]/45',
+    metaClass: 'text-[#c9cfd6]',
+  },
+] as const;
+
+const TYPOGRAPHIC_STYLES: readonly string[] = [
+  'font-display text-xs sm:text-[13px] font-semibold uppercase tracking-[0.08em] leading-snug',
+  'font-[family-name:var(--font-book-editorial)] text-[15px] sm:text-[17px] font-semibold italic leading-tight',
+  'font-[family-name:var(--font-book-serif)] text-xs sm:text-[13px] font-bold leading-snug',
+  'font-[family-name:var(--font-book-condensed)] text-sm sm:text-base font-semibold uppercase tracking-[0.06em] leading-tight',
+  'font-mono text-[11px] sm:text-xs font-semibold tracking-tight leading-snug',
+  'font-[family-name:var(--font-book-editorial)] text-[15px] sm:text-[17px] font-bold tracking-normal leading-tight',
+] as const;
+
+function hashQuestId(id: string): number {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
   }
-  if (typeof previewImage === 'string') {
-    return previewImage;
-  }
-  return previewImage[locale];
+  return hash;
 }
 
 export function QuestBook({
   quest,
   locale,
+  index,
   isActive,
   isTouchDevice,
   featuredBadge,
   onActivate,
 }: QuestBookProps) {
-  const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
-
   const title = quest.title[locale];
-  const resolvedImage = resolvePreviewImage(quest.previewImage, locale);
-  const hasValidImage =
-    Boolean(resolvedImage) && failedImageSrc !== resolvedImage;
   const safeUrl = isSafeHttpsUrl(quest.externalUrl) ? quest.externalUrl : null;
   const accessibleLabel = `${title} — ${quest.domain} (${quest.company})`;
+  const seed = index ?? hashQuestId(quest.id);
+  const palette = COVER_PALETTES[seed % COVER_PALETTES.length];
+  const titleTypography =
+    TYPOGRAPHIC_STYLES[(seed + Math.floor(seed / COVER_PALETTES.length)) % TYPOGRAPHIC_STYLES.length];
 
   const bookLayers = (
     <>
@@ -53,54 +116,57 @@ export function QuestBook({
       <span className="bookshelf-book-page-2" aria-hidden="true" />
       <span className="bookshelf-book-page-3" aria-hidden="true" />
 
-      <span className="bookshelf-book-cover block">
-        {hasValidImage && resolvedImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={resolvedImage}
-            alt={title}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailedImageSrc(resolvedImage)}
-          />
-        ) : (
+      <span
+        data-testid="quest-book-cover"
+        data-cover-theme={palette.id}
+        className={`bookshelf-book-cover flex flex-col justify-between p-3 pl-5 text-left ${palette.surfaceClass}`}
+      >
+        <span className="flex items-start justify-between gap-1.5">
           <span
-            data-testid="quest-book-fallback"
-            className="flex h-full w-full flex-col justify-between bg-surface-container-low p-3 pl-5 text-left"
+            className={`font-mono text-[9px] tracking-widest uppercase ${palette.metaClass}`}
           >
-            <span className="flex items-center justify-between gap-1">
-              <span className="rounded border border-outline-variant bg-surface-container px-1.5 py-0.5 font-mono text-[10px] text-primary">
-                {quest.domain}
-              </span>
-              <BookOpen
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-primary/70"
-              />
-            </span>
-            <span className="line-clamp-4 font-display text-xs font-semibold leading-snug text-primary sm:text-sm">
-              {title}
-            </span>
-            <span className="font-mono text-[10px] text-on-surface-variant">
-              {quest.company}
-            </span>
+            {quest.domain}
           </span>
-        )}
+          {quest.featured ? (
+            <span className="shrink-0 rounded bg-obsidian/75 px-1.5 py-0.5 font-mono text-[8px] font-medium text-gold-glow ring-1 ring-primary/45">
+              {featuredBadge}
+            </span>
+          ) : null}
+        </span>
+
+        <span className="my-auto flex flex-col gap-2 py-1">
+          <span
+            aria-hidden="true"
+            className={`block h-px w-7 ${palette.ruleClass}`}
+          />
+          <span className={`line-clamp-4 text-balance ${palette.accentClass} ${titleTypography}`}>
+            {title}
+          </span>
+          <span
+            aria-hidden="true"
+            className={`block h-px w-5 ${palette.ruleClass}`}
+          />
+        </span>
+
+        <span className="flex flex-col gap-0.5 pr-6">
+          <span className={`truncate font-mono text-[9px] font-medium ${palette.metaClass}`}>
+            {quest.company}
+          </span>
+          <span className={`truncate font-mono text-[8px] opacity-80 ${palette.metaClass}`}>
+            {quest.period[locale]}
+          </span>
+        </span>
 
         <span className="bookshelf-book-effect" aria-hidden="true" />
         <span className="bookshelf-book-light" aria-hidden="true" />
 
-        {quest.featured ? (
-          <span className="pointer-events-none absolute top-2 right-2 rounded bg-obsidian/85 px-1.5 py-0.5 font-mono text-[9px] font-medium text-gold-glow ring-1 ring-primary/40">
-            {featuredBadge}
-          </span>
-        ) : null}
-
         {safeUrl ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2 bottom-2 flex h-5 w-5 items-center justify-center rounded-full bg-obsidian/80 text-primary ring-1 ring-primary/40"
+            data-testid="quest-book-external-badge"
+            className="pointer-events-none absolute right-2 bottom-2 flex h-5 w-5 items-center justify-center rounded-full bg-obsidian/85 text-primary ring-1 ring-primary/45"
           >
-            <ExternalLink className="h-2.5 w-2.5" />
+            <ArrowUpRight className="h-3 w-3" />
           </span>
         ) : null}
       </span>

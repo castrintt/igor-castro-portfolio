@@ -636,8 +636,13 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
 });
 
 describe('QuestsSection 3D bookshelf & URL safety', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   afterEach(() => {
     cleanup();
+    window.localStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -746,46 +751,169 @@ describe('QuestsSection 3D bookshelf & URL safety', () => {
     }
   });
 
-  it('renders fallback cover on image error, updates panel on filter switch, and respects reduced motion', async () => {
+  it('renders typographic book covers, panel preview image with error fallback, and updates panel on filter switch', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(<QuestsSection />);
+
+    // Typographic covers: no <img> inside [data-quest-book], external badge only on externalUrl quests
+    const bookElements = container.querySelectorAll('[data-quest-book]');
+    expect(bookElements).toHaveLength(PROJECT_QUESTS.length);
+    for (const book of bookElements) {
+      expect(book.querySelector('img')).toBeNull();
+      expect(
+        book.querySelector('[data-testid="quest-book-cover"]'),
+      ).toBeInTheDocument();
+    }
+
+    const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl))!;
+    const internalQuest = PROJECT_QUESTS.find((q) => !isSafeHttpsUrl(q.externalUrl))!;
+    expect(
+      container.querySelector(
+        `[data-quest-book="${externalQuest.id}"] [data-testid="quest-book-external-badge"]`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(
+        `[data-quest-book="${internalQuest.id}"] [data-testid="quest-book-external-badge"]`,
+      ),
+    ).toBeNull();
+
+    // Panel renders activeQuest's previewImage and falls back on error
+    const firstQuest = PROJECT_QUESTS[0];
+    const panel = screen.getByRole('article');
+    const panelImg = within(panel).getByRole('img', {
+      name: firstQuest.title.pt,
+    });
+    expect(panelImg).toBeInTheDocument();
+
+    fireEvent.error(panelImg);
+
+    const fallback = within(panel).getByTestId('quest-panel-preview-fallback');
+    expect(fallback).toHaveTextContent(I18N.pt.quests.previewUnavailable);
+
+    // Switch filter -> panel updates to first matching quest
+    const mobileFilterButton = screen.getByRole('button', {
+      name: I18N.pt.quests.categories['mobile-agtech'],
+    });
+    await user.click(mobileFilterButton);
+
+    const firstMobileQuest = PROJECT_QUESTS.find(
+      (q) => q.weightCategory === 'mobile-agtech',
+    )!;
+    expect(screen.getByRole('article')).toHaveTextContent(
+      firstMobileQuest.title.pt,
+    );
+  });
+
+  it('updates localized previewImage in the description panel when locale switches', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(
+      <>
+        <HeaderNav />
+        <QuestsSection />
+      </>,
+    );
+
+    const localizedQuest = PROJECT_QUESTS.find(
+      (q) => typeof q.previewImage === 'object',
+    )!;
+    expect(localizedQuest).toBeDefined();
+
+    const book = container.querySelector<HTMLElement>(
+      `[data-quest-book="${localizedQuest.id}"]`,
+    )!;
+    fireEvent.focus(book);
+
+    const panel = screen.getByRole('article');
+    const ptSrc = (localizedQuest.previewImage as { pt: string; en: string }).pt;
+    const enSrc = (localizedQuest.previewImage as { pt: string; en: string }).en;
+
+    expect(
+      within(panel).getByRole('img', { name: localizedQuest.title.pt }),
+    ).toHaveAttribute('src', ptSrc);
+
+    const langButton = screen.getByRole('button', {
+      name: I18N.pt.nav.languageToggleLabel,
+    });
+    await user.click(langButton);
+
+    expect(
+      within(panel).getByRole('img', { name: localizedQuest.title.en }),
+    ).toHaveAttribute('src', enSrc);
+  });
+
+  it('scrolls bookshelf laterally with smooth or auto behavior depending on prefers-reduced-motion', async () => {
     const user = userEvent.setup();
     const originalMatchMedia = window.matchMedia;
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === '(prefers-reduced-motion: reduce)',
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+
+    const runScrollCheck = async (reducedMotion: boolean) => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: reducedMotion && query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      const { container, unmount } = renderWithLocale(<QuestsSection />);
+      const questsSection = container.querySelector('#quests');
+      expect(questsSection).toHaveAttribute(
+        'data-reduced-motion',
+        reducedMotion ? 'true' : 'false',
+      );
+
+      const shelfRow = screen.getByTestId('bookshelf-row');
+      Object.defineProperty(shelfRow, 'scrollWidth', {
+        configurable: true,
+        value: 1400,
+      });
+      Object.defineProperty(shelfRow, 'clientWidth', {
+        configurable: true,
+        value: 500,
+      });
+      Object.defineProperty(shelfRow, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: 200,
+      });
+
+      const scrollByMock = vi.fn();
+      shelfRow.scrollBy = scrollByMock;
+
+      fireEvent(window, new Event('resize'));
+
+      const prevBtn = screen.getByRole('button', {
+        name: I18N.pt.quests.scrollPrevLabel,
+      });
+      const nextBtn = screen.getByRole('button', {
+        name: I18N.pt.quests.scrollNextLabel,
+      });
+      expect(prevBtn).toBeEnabled();
+      expect(nextBtn).toBeEnabled();
+
+      await user.click(nextBtn);
+      expect(scrollByMock).toHaveBeenCalledWith({
+        left: expect.any(Number),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+      expect(scrollByMock.mock.calls[0][0].left).toBeGreaterThan(0);
+
+      await user.click(prevBtn);
+      expect(scrollByMock).toHaveBeenLastCalledWith({
+        left: expect.any(Number),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+      expect(scrollByMock.mock.calls[1][0].left).toBeLessThan(0);
+
+      unmount();
+    };
 
     try {
-      const { container } = renderWithLocale(<QuestsSection />);
-      const questsSection = container.querySelector('#quests');
-      expect(questsSection).toHaveAttribute('data-reduced-motion', 'true');
-
-      // Trigger image error on first book
-      const firstQuest = PROJECT_QUESTS[0];
-      const firstImg = screen.getByRole('img', { name: firstQuest.title.pt });
-      fireEvent.error(firstImg);
-
-      const fallback = screen.getByTestId('quest-book-fallback');
-      expect(fallback).toHaveTextContent(firstQuest.title.pt);
-      expect(fallback).toHaveTextContent(firstQuest.domain);
-
-      // Switch filter -> panel updates to first matching quest
-      const mobileFilterButton = screen.getByRole('button', {
-        name: I18N.pt.quests.categories['mobile-agtech'],
-      });
-      await user.click(mobileFilterButton);
-
-      const firstMobileQuest = PROJECT_QUESTS.find(
-        (q) => q.weightCategory === 'mobile-agtech',
-      )!;
-      expect(screen.getByRole('article')).toHaveTextContent(
-        firstMobileQuest.title.pt,
-      );
+      await runScrollCheck(false);
+      await runScrollCheck(true);
     } finally {
       window.matchMedia = originalMatchMedia;
     }

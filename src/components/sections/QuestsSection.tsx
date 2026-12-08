@@ -1,13 +1,18 @@
 'use client';
 
-import { ExternalLink, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  ShieldCheck,
+} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { QuestBook } from '@/components/sections/QuestBook';
 import { useLocale } from '@/context/LocaleContext';
 import { PROJECT_QUESTS } from '@/data/portfolio';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { isSafeHttpsUrl } from '@/lib/url';
-import type { WeightCategory } from '@/types/portfolio';
+import type { Locale, ProjectQuest, WeightCategory } from '@/types/portfolio';
 
 type QuestFilter = 'all' | WeightCategory;
 
@@ -18,6 +23,19 @@ const WEIGHT_CATEGORIES: WeightCategory[] = [
   'testing-qa',
 ];
 
+function resolvePreviewImage(
+  previewImage: ProjectQuest['previewImage'],
+  locale: Locale,
+): string | undefined {
+  if (!previewImage) {
+    return undefined;
+  }
+  if (typeof previewImage === 'string') {
+    return previewImage;
+  }
+  return previewImage[locale];
+}
+
 export function QuestsSection() {
   const { locale, dictionary } = useLocale();
   const isReducedMotion = useReducedMotion();
@@ -26,6 +44,10 @@ export function QuestsSection() {
     PROJECT_QUESTS[0]?.id ?? null,
   );
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const shelfRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (
@@ -55,6 +77,55 @@ export function QuestsSection() {
       ? PROJECT_QUESTS
       : PROJECT_QUESTS.filter((quest) => quest.weightCategory === activeFilter);
 
+  const syncScrollButtons = useCallback(() => {
+    const el = shelfRef.current;
+    if (!el) {
+      setCanScrollPrev(false);
+      setCanScrollNext(false);
+      return;
+    }
+
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setCanScrollPrev(el.scrollLeft > 1);
+    setCanScrollNext(maxScrollLeft - el.scrollLeft > 1);
+  }, []);
+
+  useEffect(() => {
+    const el = shelfRef.current;
+    if (el) {
+      el.scrollLeft = 0;
+    }
+    syncScrollButtons();
+  }, [activeFilter, filteredQuests.length, syncScrollButtons]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    window.addEventListener('resize', syncScrollButtons);
+    return () => window.removeEventListener('resize', syncScrollButtons);
+  }, [syncScrollButtons]);
+
+  const handleScrollShelf = (direction: 'prev' | 'next') => {
+    const el = shelfRef.current;
+    if (!el) {
+      return;
+    }
+
+    const step = Math.max(240, Math.round(el.clientWidth * 0.72));
+    const delta = direction === 'prev' ? -step : step;
+
+    if (typeof el.scrollBy === 'function') {
+      el.scrollBy({
+        left: delta,
+        behavior: isReducedMotion ? 'auto' : 'smooth',
+      });
+    } else {
+      el.scrollLeft += delta;
+    }
+  };
+
   const activeQuest =
     filteredQuests.find((quest) => quest.id === selectedQuestId) ??
     filteredQuests[0] ??
@@ -64,6 +135,12 @@ export function QuestsSection() {
     activeQuest && isSafeHttpsUrl(activeQuest.externalUrl)
       ? activeQuest.externalUrl
       : null;
+
+  const activePreviewImage = activeQuest
+    ? resolvePreviewImage(activeQuest.previewImage, locale)
+    : undefined;
+  const hasValidPreviewImage =
+    Boolean(activePreviewImage) && failedImageSrc !== activePreviewImage;
 
   return (
     <section
@@ -129,23 +206,55 @@ export function QuestsSection() {
         </p>
       ) : (
         <div className="space-y-10">
-          <div className="bookshelf-grid">
-            {filteredQuests.map((quest) => {
-              const isActive = activeQuest?.id === quest.id;
-              return (
-                <div key={quest.id} className="bookshelf-slot">
-                  <QuestBook
-                    quest={quest}
-                    locale={locale}
-                    isActive={isActive}
-                    isTouchDevice={isTouchDevice}
-                    featuredBadge={dictionary.quests.featuredBadge}
-                    onActivate={setSelectedQuestId}
-                  />
-                  <div className="bookshelf-plank" aria-hidden="true" />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              aria-label={dictionary.quests.scrollPrevLabel}
+              disabled={!canScrollPrev}
+              onClick={() => handleScrollShelf('prev')}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low text-primary transition-colors duration-200 hover:border-primary hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <div
+              ref={shelfRef}
+              onScroll={syncScrollButtons}
+              data-testid="bookshelf-row"
+              className="bookshelf-row min-w-0 flex-1"
+            >
+              <div className="bookshelf-stage">
+                <div className="bookshelf-items">
+                  {filteredQuests.map((quest, index) => {
+                    const isActive = activeQuest?.id === quest.id;
+                    return (
+                      <div key={quest.id} className="bookshelf-slot">
+                        <QuestBook
+                          quest={quest}
+                          locale={locale}
+                          index={index}
+                          isActive={isActive}
+                          isTouchDevice={isTouchDevice}
+                          featuredBadge={dictionary.quests.featuredBadge}
+                          onActivate={setSelectedQuestId}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+                <div className="bookshelf-plank" aria-hidden="true" />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label={dictionary.quests.scrollNextLabel}
+              disabled={!canScrollNext}
+              onClick={() => handleScrollShelf('next')}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low text-primary transition-colors duration-200 hover:border-primary hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
 
           {activeQuest ? (
@@ -153,6 +262,27 @@ export function QuestsSection() {
               aria-labelledby="quest-panel-title"
               className="rounded-md border border-outline-variant bg-surface-container-low/95 p-6 shadow-2xl sm:p-8 md:bg-surface-container-low/85 md:backdrop-blur-md"
             >
+              <div className="mb-6 aspect-video max-h-72 w-full overflow-hidden rounded-md border border-outline-variant/70 bg-surface-container">
+                {hasValidPreviewImage && activePreviewImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activePreviewImage}
+                    alt={activeQuest.title[locale]}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setFailedImageSrc(activePreviewImage)}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div
+                    data-testid="quest-panel-preview-fallback"
+                    className="flex h-full w-full items-center justify-center px-6 text-center font-mono text-xs text-on-surface-variant"
+                  >
+                    {dictionary.quests.previewUnavailable}
+                  </div>
+                )}
+              </div>
+
               <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant/60 pb-5">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
