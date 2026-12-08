@@ -17,7 +17,7 @@ export function ShireParallaxBackdrop() {
       aria-hidden="true"
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       data-parallax-mode="raster"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh] min-h-screen overflow-hidden select-none"
     >
       <ShireRasterLayers reducedMotion={reducedMotion} />
     </div>

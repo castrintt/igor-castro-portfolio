@@ -1,5 +1,12 @@
 import type { Metadata } from 'next';
-import { Cinzel, Imprima, Source_Code_Pro } from 'next/font/google';
+import {
+  Cinzel,
+  Cormorant_Garamond,
+  Imprima,
+  Libre_Baskerville,
+  Oswald,
+  Source_Code_Pro,
+} from 'next/font/google';
 import type { ReactNode } from 'react';
 import { LocaleProvider } from '@/context/LocaleContext';
 import './globals.css';
@@ -22,6 +29,29 @@ const sourceCodePro = Source_Code_Pro({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-source-code-pro',
+  display: 'swap',
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
+
+const libreBaskerville = Libre_Baskerville({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-baskerville',
+  display: 'swap',
+});
+
+const oswald = Oswald({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-oswald',
   display: 'swap',
 });
 
@@ -56,7 +86,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${cinzel.variable} ${imprima.variable} ${sourceCodePro.variable}`}
+      className={`${cinzel.variable} ${imprima.variable} ${sourceCodePro.variable} ${cormorantGaramond.variable} ${libreBaskerville.variable} ${oswald.variable}`}
     >
       <body className="min-h-screen bg-obsidian text-parchment antialiased selection:bg-pale-gold selection:text-obsidian">
         <LocaleProvider>{children}</LocaleProvider>

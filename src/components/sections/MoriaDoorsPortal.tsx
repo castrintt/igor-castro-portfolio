@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { UIMessages } from '@/data/i18n';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { withBasePath } from '@/lib/assetPath';
 
 export interface MoriaDoorsPortalProps {
   isOpen: boolean;
@@ -85,6 +86,8 @@ function MoriaDoorsPortalContent({
   const onCloseRef = useRef(onClose);
 
   const [doorsSlidOpen, setDoorsSlidOpen] = useState(false);
+  const [videoFinished, setVideoFinished] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -96,7 +99,21 @@ function MoriaDoorsPortalContent({
   }, [onClose]);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || videoFailed || videoFinished) {
+      return;
+    }
+
+    const safetyTimer = window.setTimeout(() => {
+      setVideoFinished(true);
+    }, 3500);
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+    };
+  }, [reducedMotion, videoFailed, videoFinished]);
+
+  useEffect(() => {
+    if (reducedMotion || !videoFailed) {
       return;
     }
 
@@ -107,7 +124,7 @@ function MoriaDoorsPortalContent({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, videoFailed]);
 
   useEffect(() => {
     const previousActiveElement =
@@ -171,7 +188,9 @@ function MoriaDoorsPortalContent({
     };
   }, []);
 
+  const showVideo = !reducedMotion && !videoFailed;
   const isDoorsOpen = reducedMotion || doorsSlidOpen;
+  const isDialogRevealed = reducedMotion || videoFailed || videoFinished;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -222,7 +241,9 @@ function MoriaDoorsPortalContent({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={subtitleId}
-        className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-md border border-[#7dd3fc]/40 bg-surface-container-low p-6 shadow-[0_0_40px_-10px_rgba(125,211,252,0.35)] sm:p-8"
+        className={`relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-md border border-[#7dd3fc]/40 bg-surface-container-low p-6 shadow-[0_0_40px_-10px_rgba(125,211,252,0.35)] sm:p-8 ${
+          reducedMotion ? '' : 'transition-opacity duration-500 ease-out'
+        } ${isDialogRevealed ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <div className="mb-6 flex items-start justify-between gap-4 border-b border-outline-variant/60 pb-4">
           <div className="space-y-1">
@@ -343,15 +364,36 @@ function MoriaDoorsPortalContent({
         </form>
       </div>
 
+      {showVideo && !videoFinished ? (
+        <video
+          ref={(el) => {
+            if (el) {
+              el.setAttribute('muted', '');
+            }
+          }}
+          src={withBasePath('/video/moria-doors.webm')}
+          autoPlay
+          muted
+          playsInline
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-10 h-full w-full object-cover brightness-110"
+          onEnded={() => setVideoFinished(true)}
+          onError={() => setVideoFailed(true)}
+        />
+      ) : null}
+
       {/* Left Door Leaf */}
       <div
         aria-hidden="true"
         data-testid="moria-door-left"
         data-reduced-motion={reducedMotion ? 'true' : 'false'}
+        hidden={showVideo}
         style={{
           transform: isDoorsOpen ? 'translateX(-100%)' : 'translateX(0%)',
         }}
         className={`pointer-events-none fixed inset-y-0 left-0 z-20 flex w-[50vw] items-center justify-end border-r border-[#7dd3fc]/60 bg-obsidian/95 ${
+          showVideo ? 'hidden ' : ''
+        }${
           reducedMotion
             ? ''
             : 'transition-transform duration-700 ease-out will-change-transform'
@@ -376,10 +418,13 @@ function MoriaDoorsPortalContent({
         aria-hidden="true"
         data-testid="moria-door-right"
         data-reduced-motion={reducedMotion ? 'true' : 'false'}
+        hidden={showVideo}
         style={{
           transform: isDoorsOpen ? 'translateX(100%)' : 'translateX(0%)',
         }}
         className={`pointer-events-none fixed inset-y-0 right-0 z-20 flex w-[50vw] items-center justify-start border-l border-[#7dd3fc]/60 bg-obsidian/95 ${
+          showVideo ? 'hidden ' : ''
+        }${
           reducedMotion
             ? ''
             : 'transition-transform duration-700 ease-out will-change-transform'

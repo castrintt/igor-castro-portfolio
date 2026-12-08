@@ -50,13 +50,13 @@ export interface UIMessages {
     featuredBadge: string;
     impactLabel: string;
     emptyState: string;
-    viewDetails: string;
     visitSite: string;
     previewUnavailable: string;
+    scrollPrevLabel: string;
+    scrollNextLabel: string;
     overviewHeading: string;
     roleHeading: string;
     stackHeading: string;
-    closeModal: string;
     categories: Record<WeightCategory, string>;
   };
   arsenal: {
@@ -165,13 +165,13 @@ export const I18N: Record<Locale, UIMessages> = {
       featuredBadge: 'Destaque',
       impactLabel: 'Impacto',
       emptyState: 'Nenhum projeto encontrado para esta categoria.',
-      viewDetails: 'Ver detalhes',
       visitSite: 'Visitar site',
       previewUnavailable: 'Prévia visual indisponível — exibindo resumo técnico',
+      scrollPrevLabel: 'Rolar estante para a esquerda',
+      scrollNextLabel: 'Rolar estante para a direita',
       overviewHeading: 'Sobre o projeto',
       roleHeading: 'Minha atuação',
       stackHeading: 'Stack utilizada',
-      closeModal: 'Fechar detalhes',
       categories: {
         fullstack: 'Full-Stack & SaaS',
         'architecture-security': 'Arquitetura & Segurança',
@@ -293,13 +293,13 @@ export const I18N: Record<Locale, UIMessages> = {
       featuredBadge: 'Featured',
       impactLabel: 'Impact',
       emptyState: 'No projects found for this category.',
-      viewDetails: 'View details',
       visitSite: 'Visit site',
       previewUnavailable: 'Visual preview unavailable — showing technical summary',
+      scrollPrevLabel: 'Scroll bookshelf left',
+      scrollNextLabel: 'Scroll bookshelf right',
       overviewHeading: 'Project overview',
       roleHeading: 'My role',
       stackHeading: 'Tech stack',
-      closeModal: 'Close details',
       categories: {
         fullstack: 'Full-Stack & SaaS',
         'architecture-security': 'Architecture & Security',

@@ -7,7 +7,6 @@ import { HeaderNav } from '@/components/layout/HeaderNav';
 import { ArsenalSection } from '@/components/sections/ArsenalSection';
 import { JourneySection } from '@/components/sections/JourneySection';
 import { QuestsSection } from '@/components/sections/QuestsSection';
-import { QuestEmbedPreview } from '@/components/sections/QuestEmbedPreview';
 import { RiddleFooter } from '@/components/sections/RiddleFooter';
 import { isSafeHttpsUrl } from '@/lib/url';
 import { LocaleProvider } from '@/context/LocaleContext';
@@ -69,7 +68,7 @@ describe('Portfolio US1 interactions', () => {
 
   it('filters #quests by technical weight with accessible aria-pressed state', async () => {
     const user = userEvent.setup();
-    renderWithLocale(<QuestsSection />);
+    const { container } = renderWithLocale(<QuestsSection />);
 
     const allButton = screen.getByRole('button', {
       name: I18N.pt.quests.filterAll,
@@ -80,7 +79,9 @@ describe('Portfolio US1 interactions', () => {
 
     expect(allButton).toHaveAttribute('aria-pressed', 'true');
     expect(fullstackButton).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByRole('article')).toHaveLength(PROJECT_QUESTS.length);
+    expect(container.querySelectorAll('[data-quest-book]')).toHaveLength(
+      PROJECT_QUESTS.length,
+    );
 
     await user.click(fullstackButton);
 
@@ -90,11 +91,15 @@ describe('Portfolio US1 interactions', () => {
 
     expect(fullstackButton).toHaveAttribute('aria-pressed', 'true');
     expect(allButton).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByRole('article')).toHaveLength(expectedFullstackCount);
+    expect(container.querySelectorAll('[data-quest-book]')).toHaveLength(
+      expectedFullstackCount,
+    );
 
     await user.click(allButton);
     expect(allButton).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getAllByRole('article')).toHaveLength(PROJECT_QUESTS.length);
+    expect(container.querySelectorAll('[data-quest-book]')).toHaveLength(
+      PROJECT_QUESTS.length,
+    );
   });
 
   it('supports WAI-ARIA tabs and ArrowLeft/ArrowRight keyboard navigation in #arsenal', async () => {
@@ -630,10 +635,14 @@ describe('Portfolio US3 ambient audio (WCAG 1.4.2)', () => {
   });
 });
 
-describe('QuestDetailModal, QuestEmbedPreview & URL safety', () => {
+describe('QuestsSection 3D bookshelf & URL safety', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   afterEach(() => {
     cleanup();
-    document.body.style.overflow = '';
+    window.localStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -650,123 +659,310 @@ describe('QuestDetailModal, QuestEmbedPreview & URL safety', () => {
     expect(isSafeHttpsUrl(undefined)).toBe(false);
   });
 
-  it('opens QuestDetailModal, traps focus, locks body scroll, and closes via button, Escape, and backdrop with focus restoration', async () => {
+  it('updates the description panel on hover/focus and distinguishes external links from internal buttons', async () => {
     const user = userEvent.setup();
-    renderWithLocale(<QuestsSection />);
+    const { container } = renderWithLocale(<QuestsSection />);
 
-    const targetQuest = PROJECT_QUESTS[0];
-    const triggerButton = screen.getByRole('button', {
-      name: `${targetQuest.title.pt} — ${I18N.pt.quests.viewDetails}`,
+    const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl));
+    const internalQuest = PROJECT_QUESTS.find((q) => !isSafeHttpsUrl(q.externalUrl));
+    expect(externalQuest).toBeDefined();
+    expect(internalQuest).toBeDefined();
+
+    const externalBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${externalQuest!.id}"]`,
+    )!;
+    const internalBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${internalQuest!.id}"]`,
+    )!;
+
+    expect(externalBook.tagName).toBe('A');
+    expect(externalBook).toHaveAttribute('target', '_blank');
+    expect(externalBook).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(internalBook.tagName).toBe('BUTTON');
+    expect(internalBook).toHaveAttribute('type', 'button');
+
+    // Hover internal book -> updates panel and hides visitSite link
+    await user.hover(internalBook);
+    const panel = screen.getByRole('article');
+    expect(panel).toHaveTextContent(internalQuest!.title.pt);
+    expect(panel).toHaveTextContent(internalQuest!.projectOverview.pt);
+    expect(panel).toHaveTextContent(internalQuest!.igorRole.pt);
+    expect(
+      within(panel).queryByRole('link', { name: I18N.pt.quests.visitSite }),
+    ).not.toBeInTheDocument();
+
+    // Focus external book -> updates panel and renders visitSite link
+    fireEvent.focus(externalBook);
+    expect(panel).toHaveTextContent(externalQuest!.title.pt);
+    const visitLink = within(panel).getByRole('link', {
+      name: I18N.pt.quests.visitSite,
     });
-
-    // Open modal
-    await user.click(triggerButton);
-
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
-    const labelledBy = dialog.getAttribute('aria-labelledby');
-    expect(labelledBy).toBeTruthy();
-    expect(document.getElementById(labelledBy!)).toHaveTextContent(
-      targetQuest.title.pt,
-    );
-    expect(document.body.style.overflow).toBe('hidden');
-
-    const closeButton = within(dialog).getByRole('button', {
-      name: I18N.pt.quests.closeModal,
-    });
-    expect(closeButton).toHaveFocus();
-
-    // Verify modal content sections
-    expect(dialog).toHaveTextContent(I18N.pt.quests.overviewHeading);
-    expect(dialog).toHaveTextContent(targetQuest.projectOverview.pt);
-    expect(dialog).toHaveTextContent(I18N.pt.quests.roleHeading);
-    expect(dialog).toHaveTextContent(targetQuest.igorRole.pt);
-    expect(dialog).toHaveTextContent(I18N.pt.quests.stackHeading);
-
-    // Focus trap: Shift+Tab from first focusable wraps to last focusable (visit site link)
-    const visitLink = within(dialog).getByRole('link', {
-      name: new RegExp(I18N.pt.quests.visitSite, 'i'),
-    });
-    await user.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(visitLink).toHaveFocus();
-
-    // Tab from last focusable wraps back to close button
-    await user.keyboard('{Tab}');
-    expect(closeButton).toHaveFocus();
-
-    // Close via close button -> restores focus and body overflow
-    await user.click(closeButton);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(document.body.style.overflow).toBe('');
-    expect(triggerButton).toHaveFocus();
-
-    // Re-open and close via Escape
-    await user.click(triggerButton);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(triggerButton).toHaveFocus();
-
-    // Re-open, click inside dialog (should stay open), then click backdrop (should close)
-    await user.click(triggerButton);
-    const reopenedDialog = screen.getByRole('dialog');
-    await user.click(reopenedDialog);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-    const backdrop = screen.getByTestId('quest-modal-backdrop');
-    fireEvent.click(backdrop);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(triggerButton).toHaveFocus();
+    expect(visitLink).toHaveAttribute('href', externalQuest!.externalUrl);
+    expect(visitLink).toHaveAttribute('target', '_blank');
+    expect(visitLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('renders native lazy image with error fallback and only renders safe HTTPS external links', () => {
-    const { rerender } = render(
-      <QuestEmbedPreview
-        title="Whitecoat App"
-        domain="FinTech"
-        company="LOW/CODE Agency"
-        previewImage="/images/quests/whitecoat.webp"
-        externalUrl="https://app.whitecoatplanning.com/"
-        unavailableLabel={I18N.pt.quests.previewUnavailable}
-        visitSiteLabel={I18N.pt.quests.visitSite}
-      />,
-    );
+  it('prevents navigation on first tap on touch devices ((hover: none)) and activates the book', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(hover: none)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
 
-    const img = screen.getByRole('img', { name: 'Whitecoat App' });
-    expect(img).toHaveAttribute('loading', 'lazy');
-    expect(img).toHaveAttribute('decoding', 'async');
-    expect(img).toHaveClass('aspect-video', 'object-cover', 'object-top');
+    try {
+      const { container } = renderWithLocale(<QuestsSection />);
+      const secondExternalQuest = PROJECT_QUESTS.filter((q) =>
+        isSafeHttpsUrl(q.externalUrl),
+      )[1];
+      expect(secondExternalQuest).toBeDefined();
 
-    const link = screen.getByRole('link', {
-      name: new RegExp(I18N.pt.quests.visitSite, 'i'),
+      const bookLink = container.querySelector<HTMLAnchorElement>(
+        `[data-quest-book="${secondExternalQuest.id}"]`,
+      )!;
+      expect(bookLink).toHaveAttribute('data-active', 'false');
+
+      const firstTap = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+      });
+      fireEvent(bookLink, firstTap);
+
+      expect(firstTap.defaultPrevented).toBe(true);
+      expect(bookLink).toHaveAttribute('data-active', 'true');
+      expect(screen.getByRole('article')).toHaveTextContent(
+        secondExternalQuest.title.pt,
+      );
+
+      // Second tap on already active book allows navigation
+      const secondTap = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+      });
+      fireEvent(bookLink, secondTap);
+      expect(secondTap.defaultPrevented).toBe(false);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('renders typographic book covers and spine variants, panel preview image with error fallback, and updates panel on filter switch', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(<QuestsSection />);
+
+    // Typographic covers & spines: no <img> inside [data-quest-book], external badge only on externalUrl quests
+    const bookElements = container.querySelectorAll('[data-quest-book]');
+    expect(bookElements).toHaveLength(PROJECT_QUESTS.length);
+
+    const coverBooks = container.querySelectorAll('[data-book-variant="cover"]');
+    const spineBooks = container.querySelectorAll('[data-book-variant="spine"]');
+    expect(coverBooks.length).toBeGreaterThan(0);
+    expect(spineBooks.length).toBeGreaterThan(0);
+
+    for (const [idx, book] of Array.from(bookElements).entries()) {
+      expect(book.querySelector('img')).toBeNull();
+      const expectedVariant = idx % 3 === 1 ? 'spine' : 'cover';
+      expect(book).toHaveAttribute('data-book-variant', expectedVariant);
+      if (expectedVariant === 'spine') {
+        expect(book).toHaveClass('bookshelf-side-book');
+        expect(
+          book.querySelector('[data-testid="quest-book-spine"]'),
+        ).toBeInTheDocument();
+      } else {
+        expect(book).toHaveClass('bookshelf-book');
+        expect(
+          book.querySelector('[data-testid="quest-book-cover"]'),
+        ).toBeInTheDocument();
+      }
+    }
+
+    const externalQuest = PROJECT_QUESTS.find((q) => isSafeHttpsUrl(q.externalUrl))!;
+    const internalQuest = PROJECT_QUESTS.find((q) => !isSafeHttpsUrl(q.externalUrl))!;
+    expect(
+      container.querySelector(
+        `[data-quest-book="${externalQuest.id}"] [data-testid="quest-book-external-badge"]`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(
+        `[data-quest-book="${internalQuest.id}"] [data-testid="quest-book-external-badge"]`,
+      ),
+    ).toBeNull();
+
+    // Panel renders activeQuest's previewImage and falls back on error
+    const firstQuest = PROJECT_QUESTS[0];
+    const panel = screen.getByRole('article');
+    const panelImg = within(panel).getByRole('img', {
+      name: firstQuest.title.pt,
     });
-    expect(link).toHaveAttribute('href', 'https://app.whitecoatplanning.com/');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByText('app.whitecoatplanning.com')).toBeInTheDocument();
+    expect(panelImg).toBeInTheDocument();
 
-    // Trigger image load error -> deterministic cartographic fallback
-    fireEvent.error(img);
-    const fallback = screen.getByTestId('quest-preview-fallback');
+    fireEvent.error(panelImg);
+
+    const fallback = within(panel).getByTestId('quest-panel-preview-fallback');
     expect(fallback).toHaveTextContent(I18N.pt.quests.previewUnavailable);
-    expect(fallback).toHaveTextContent('LOW/CODE Agency');
-    expect(fallback).toHaveTextContent('FinTech');
-    expect(fallback).toHaveTextContent('Whitecoat App');
 
-    // Unsafe externalUrl & missing previewImage
-    rerender(
-      <QuestEmbedPreview
-        title="Unsafe Quest"
-        domain="HealthTech"
-        company="Acme"
-        externalUrl="javascript:alert(1)"
-        unavailableLabel={I18N.pt.quests.previewUnavailable}
-        visitSiteLabel={I18N.pt.quests.visitSite}
-      />,
+    // Switch filter -> panel updates to first matching quest
+    const mobileFilterButton = screen.getByRole('button', {
+      name: I18N.pt.quests.categories['mobile-agtech'],
+    });
+    await user.click(mobileFilterButton);
+
+    const firstMobileQuest = PROJECT_QUESTS.find(
+      (q) => q.weightCategory === 'mobile-agtech',
+    )!;
+    expect(screen.getByRole('article')).toHaveTextContent(
+      firstMobileQuest.title.pt,
+    );
+  });
+
+  it('activates description panel cleanly from both cover and spine book variants', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(<QuestsSection />);
+
+    const coverQuest = PROJECT_QUESTS[0];
+    const spineQuest = PROJECT_QUESTS[1];
+    expect(coverQuest).toBeDefined();
+    expect(spineQuest).toBeDefined();
+
+    const coverBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${coverQuest.id}"]`,
+    )!;
+    const spineBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${spineQuest.id}"]`,
+    )!;
+
+    expect(coverBook).toHaveAttribute('data-book-variant', 'cover');
+    expect(spineBook).toHaveAttribute('data-book-variant', 'spine');
+
+    await user.hover(spineBook);
+    expect(spineBook).toHaveAttribute('data-active', 'true');
+    expect(coverBook).toHaveAttribute('data-active', 'false');
+    expect(screen.getByRole('article')).toHaveTextContent(spineQuest.title.pt);
+
+    fireEvent.focus(coverBook);
+    expect(coverBook).toHaveAttribute('data-active', 'true');
+    expect(spineBook).toHaveAttribute('data-active', 'false');
+    expect(screen.getByRole('article')).toHaveTextContent(coverQuest.title.pt);
+  });
+
+  it('updates localized previewImage in the description panel when locale switches', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(
+      <>
+        <HeaderNav />
+        <QuestsSection />
+      </>,
     );
 
-    expect(screen.getByTestId('quest-preview-fallback')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    const localizedQuest = PROJECT_QUESTS.find(
+      (q) => typeof q.previewImage === 'object',
+    )!;
+    expect(localizedQuest).toBeDefined();
+
+    const book = container.querySelector<HTMLElement>(
+      `[data-quest-book="${localizedQuest.id}"]`,
+    )!;
+    fireEvent.focus(book);
+
+    const panel = screen.getByRole('article');
+    const ptSrc = (localizedQuest.previewImage as { pt: string; en: string }).pt;
+    const enSrc = (localizedQuest.previewImage as { pt: string; en: string }).en;
+
+    expect(
+      within(panel).getByRole('img', { name: localizedQuest.title.pt }),
+    ).toHaveAttribute('src', ptSrc);
+
+    const langButton = screen.getByRole('button', {
+      name: I18N.pt.nav.languageToggleLabel,
+    });
+    await user.click(langButton);
+
+    expect(
+      within(panel).getByRole('img', { name: localizedQuest.title.en }),
+    ).toHaveAttribute('src', enSrc);
+  });
+
+  it('scrolls bookshelf laterally with smooth or auto behavior depending on prefers-reduced-motion', async () => {
+    const user = userEvent.setup();
+    const originalMatchMedia = window.matchMedia;
+
+    const runScrollCheck = async (reducedMotion: boolean) => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: reducedMotion && query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      const { container, unmount } = renderWithLocale(<QuestsSection />);
+      const questsSection = container.querySelector('#quests');
+      expect(questsSection).toHaveAttribute(
+        'data-reduced-motion',
+        reducedMotion ? 'true' : 'false',
+      );
+
+      const shelfRow = screen.getByTestId('bookshelf-row');
+      Object.defineProperty(shelfRow, 'scrollWidth', {
+        configurable: true,
+        value: 1400,
+      });
+      Object.defineProperty(shelfRow, 'clientWidth', {
+        configurable: true,
+        value: 500,
+      });
+      Object.defineProperty(shelfRow, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: 200,
+      });
+
+      const scrollByMock = vi.fn();
+      shelfRow.scrollBy = scrollByMock;
+
+      fireEvent(window, new Event('resize'));
+
+      const prevBtn = screen.getByRole('button', {
+        name: I18N.pt.quests.scrollPrevLabel,
+      });
+      const nextBtn = screen.getByRole('button', {
+        name: I18N.pt.quests.scrollNextLabel,
+      });
+      expect(prevBtn).toBeEnabled();
+      expect(nextBtn).toBeEnabled();
+
+      await user.click(nextBtn);
+      expect(scrollByMock).toHaveBeenCalledWith({
+        left: expect.any(Number),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+      expect(scrollByMock.mock.calls[0][0].left).toBeGreaterThan(0);
+
+      await user.click(prevBtn);
+      expect(scrollByMock).toHaveBeenLastCalledWith({
+        left: expect.any(Number),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+      expect(scrollByMock.mock.calls[1][0].left).toBeLessThan(0);
+
+      unmount();
+    };
+
+    try {
+      await runScrollCheck(false);
+      await runScrollCheck(true);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });
 
@@ -901,6 +1097,7 @@ describe('MoriaDoorsPortal contact dialog', () => {
       expect(rightDoor).toHaveAttribute('data-reduced-motion', 'true');
       expect(leftDoor).toHaveStyle({ transform: 'translateX(-100%)' });
       expect(rightDoor).toHaveStyle({ transform: 'translateX(100%)' });
+      expect(document.querySelector('video')).not.toBeInTheDocument();
     } finally {
       Object.defineProperty(window, 'matchMedia', {
         configurable: true,
@@ -908,5 +1105,31 @@ describe('MoriaDoorsPortal contact dialog', () => {
         value: originalMatchMedia,
       });
     }
+  });
+
+  it('renders moria-doors.webm video with withBasePath and falls back to SVG door leaves on video error', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithLocale(<RiddleFooter />);
+
+    await user.type(
+      screen.getByLabelText(I18N.pt.riddle.promptLabel),
+      'mellon',
+    );
+    await user.click(
+      screen.getByRole('button', { name: I18N.pt.riddle.submitLabel }),
+    );
+
+    const video = document.body.querySelector('video');
+    expect(video).toBeInTheDocument();
+    expect(video).toHaveAttribute('src', expect.stringContaining('/video/moria-doors.webm'));
+    expect(video).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('moria-door-left')).toHaveAttribute('hidden');
+
+    fireEvent.error(video!);
+
+    expect(document.body.querySelector('video')).not.toBeInTheDocument();
+    expect(screen.getByTestId('moria-door-left')).not.toHaveAttribute('hidden');
+    expect(screen.getByTestId('moria-door-right')).not.toHaveAttribute('hidden');
+    expect(container).toBeInTheDocument();
   });
 });

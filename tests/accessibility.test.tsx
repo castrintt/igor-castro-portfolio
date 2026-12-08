@@ -123,7 +123,7 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
     expect(revealText.parentElement).toHaveClass('opacity-100');
   });
 
-  it('renders QuestDetailModal open with zero axe accessibility violations', async () => {
+  it('renders QuestsSection 3D bookshelf with zero axe accessibility violations', async () => {
     const user = userEvent.setup();
     const { container } = render(
       <LocaleProvider>
@@ -131,13 +131,13 @@ describe('Portfolio US2 accessibility & reduced-motion', () => {
       </LocaleProvider>,
     );
 
-    const quest = PROJECT_QUESTS[0];
-    const triggerButton = screen.getByRole('button', {
-      name: `${quest.title.pt} — ${I18N.pt.quests.viewDetails}`,
-    });
-
-    await user.click(triggerButton);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const secondBook = container.querySelector<HTMLElement>(
+      `[data-quest-book="${PROJECT_QUESTS[1].id}"]`,
+    )!;
+    await user.hover(secondBook);
+    expect(screen.getByRole('article')).toHaveTextContent(
+      PROJECT_QUESTS[1].title.pt,
+    );
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
