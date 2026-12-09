@@ -9,6 +9,25 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     globals: true,
     css: false,
+    include: ['tests/**/*.test.{ts,tsx}'],
+    exclude: ['**/node_modules/**', 'e2e/**', '**/*.e2e.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/app/layout.tsx',
+        'src/types/**',
+        'src/**/*.types.ts',
+        'src/app/icon.svg',
+      ],
+      thresholds: {
+        lines: 85,
+        functions: 85,
+        branches: 85,
+        statements: 85,
+      },
+      reporter: ['text', 'html', 'json-summary'],
+    },
   },
   resolve: {
     alias: {
