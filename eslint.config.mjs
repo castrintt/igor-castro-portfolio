@@ -18,12 +18,14 @@ const eslintConfig = defineConfig([
     '.next/**',
     'out/**',
     'build/**',
+    'coverage/**',
     'next-env.d.ts',
     '.turbo/**',
     '.agent/**',
     '.agents/**',
     '.maestri/**',
     '.specify/**',
+    '.e2e/**',
   ]),
 ]);
 

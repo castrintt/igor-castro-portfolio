@@ -3,6 +3,7 @@ node_modules/
 .next/
 out/
 dist/
+coverage/
 .turbo/
 
 # Env & Local
@@ -19,5 +20,6 @@ dist/
 # Local Runtime & Generated Types
 .maestri/
 .gemini/
+.e2e/
 next-env.d.ts
 tsconfig.tsbuildinfo

@@ -16,7 +16,7 @@ fi
 
 run_if_script_exists() {
   local script_name="$1"
-  if python3 -c "import json,sys; d=json.load(open('package.json')); sys.exit(0 if '$script_name' in d.get('scripts',{}) else 1)"; then
+  if python3 -c "import json,sys; d=json.load(open('package.json')); sys.exit(0 if sys.argv[1] in d.get('scripts',{}) else 1)" "$script_name"; then
     echo "[quality-gates] Executando bun run $script_name..."
     bun run "$script_name"
   else
@@ -26,7 +26,8 @@ run_if_script_exists() {
 
 run_if_script_exists "lint"
 run_if_script_exists "typecheck"
-run_if_script_exists "test"
+run_if_script_exists "test:coverage"
 run_if_script_exists "build"
+run_if_script_exists "test:e2e"
 
 echo "[quality-gates] Todos os gates locais passaram."
